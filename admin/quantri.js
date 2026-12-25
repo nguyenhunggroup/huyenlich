@@ -7,7 +7,9 @@
   const TEN = { free: 'Bình thường', pro: 'Pro', vip: 'VIP' }, KHO = 500; /* MB, gói Free của Supabase */
   const LOC = [['tat_ca', 'Tất cả'], ['chua_xac_nhan', 'Chưa xác nhận email'], ['pro', 'Gói Pro'], ['vip', 'Gói VIP'], ['sap_het', 'Gói hết hạn trong 14 ngày'], ['khoa', 'Đang bị khóa']];
   const THANG = [['1', '1 tháng'], ['3', '3 tháng'], ['6', '6 tháng'], ['12', '12 tháng'], ['24', '24 tháng'], ['', 'Không giới hạn']];
-  const st = { tab: 'tong', tim: '', loc: 'tat_ca', trang: 1, nk: 1 };
+  /* Ngân hàng SePay nối được, kèm mã BIN của NAPAS để tạo mã QR. */
+  const NH = [['970436', 'Vietcombank'], ['970432', 'VPBank'], ['970416', 'ACB'], ['970403', 'Sacombank'], ['970415', 'VietinBank'], ['970422', 'MB Bank'], ['970418', 'BIDV'], ['970426', 'MSB'], ['970423', 'TPBank'], ['970452', 'KienlongBank'], ['970424', 'Shinhan Bank'], ['970448', 'OCB']];
+  const st = { tab: 'tong', tim: '', loc: 'tat_ca', trang: 1, nk: 1, dtim: '', dloc: 'tat_ca', dtrang: 1 };
   let uid, lan = 0;
 
   /* h('p.mut', {onclick}, 'chữ', nút con…) */
@@ -21,7 +23,7 @@
   const o = (nhan, e) => h('label.lab', { for: e.id }, nhan, e);
   const so = (n) => Number(n).toLocaleString('vi-VN');
   const ngay = (t, gio) => (t ? new Date(t).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', ...(gio && { hour: '2-digit', minute: '2-digit' }) }) : '');
-  const loi = (e) => (e?.code === '42501' ? 'Tài khoản này không được phép làm việc đó.' : e?.code === 'P0002' ? 'Tài khoản này không còn nữa. Bạn tải lại danh sách nhé.' : !e?.code ? 'Không kết nối được máy chủ. Bạn thử lại nhé.' : 'Chưa làm được. Bạn thử lại sau nhé.');
+  const loi = (e) => (e?.code === '42501' ? 'Tài khoản này không được phép làm việc đó.' : e?.code === 'HL004' ? 'Không mở được gói: đơn đã xong, tài khoản đã xóa, hoặc người này đang có VIP hay Pro không giới hạn.' : e?.code === '23514' ? 'Thông tin chưa hợp lệ. Giá từ 10.000đ đến 10.000.000đ, số tài khoản chỉ gồm chữ và số.' : e?.code === 'P0002' ? 'Tài khoản này không còn nữa. Bạn tải lại danh sách nhé.' : !e?.code ? 'Không kết nối được máy chủ. Bạn thử lại nhé.' : 'Chưa làm được. Bạn thử lại sau nhé.');
   const rpc = async (ten, p) => { const { data, error } = await db.rpc(ten, p); if (error) throw error; return data; };
   const bao = () => h('p.tk-bao', { role: 'status' });
   const nhan = (e, chu, xau) => { e.textContent = chu; e.className = 'tk-bao' + (xau ? ' loi' : ''); };
@@ -45,7 +47,7 @@
   }
 
   /* Khung và các mục -------------------------------------------------------- */
-  const TAB = { tong: ['Tổng quan', tongQuan], nguoi: ['Người dùng', nguoiDung], nhatky: ['Nhật ký', nhatKy] };
+  const TAB = { tong: ['Tổng quan', tongQuan], nguoi: ['Người dùng', nguoiDung], ban: ['Bán hàng', banHang], nhatky: ['Nhật ký', nhatKy] };
   function ve() {
     const than = h('div.qt-than');
     trang.replaceChildren(h('nav.qt-tab', { 'aria-label': 'Mục quản trị' }, Object.entries(TAB).map(([k, [t]]) => nut(t, () => { st.tab = k; ve(); }, 'x', { 'aria-current': k === st.tab && 'page' }))), than);
@@ -129,9 +131,51 @@
       h('section', null, h('h3', null, 'Khóa tài khoản'), u.quan_tri ? h('p.mut', null, 'Không khóa được tài khoản quản trị.') : [h('p.mut', null, u.khoa ? 'Người này đang không đăng nhập được.' : 'Người này sẽ không đăng nhập được nữa. Máy đang đăng nhập bị thoát trong vòng một giờ. Dữ liệu vẫn giữ nguyên.'), b2, h('div', null, nk)]));
   }
 
+  /* Bán hàng ----------------------------------------------------------------- */
+  const tien = (n) => so(n) + 'đ';
+  function banHang(than) {
+    const tren = h('div.qt-than'), don = h('div.qt-than');
+    /* Hai phần tải riêng: đổi bộ lọc đơn không vẽ lại ô cài đặt đang sửa dở. */
+    const napTren = async () => {
+      try { tren.replaceChildren(...veBan(await rpc('qt_ban_hang'), napTren).flat().filter(Boolean)); }
+      catch (e) { tren.replaceChildren(h('section.card', null, h('p', null, loi(e)), h('div', null, nut('Tải lại', napTren)))); }
+    };
+    const napDon = () => tai(don, () => rpc('qt_don_hang', { p_tim: st.dtim, p_loc: st.dloc, p_trang: st.dtrang }), (d) => veDon(d, () => { napTren(); napDon(); }, napDon));
+    tren.append(h('p.mut', null, 'Đang tải…'));
+    const tim = h('input.fld', { id: 'dtim', type: 'search', placeholder: 'Mã đơn hoặc email', autocomplete: 'off' }), loc = chon('dloc', [['tat_ca', 'Tất cả'], ['cho', 'Chờ trả tiền'], ['xong', 'Đã trả tiền']], st.dloc); tim.value = st.dtim;
+    const loc_ = () => { st.dtim = tim.value.trim(); st.dloc = loc.value; st.dtrang = 1; napDon(); };
+    than.replaceChildren(tren, h('form.card', { onsubmit: (e) => { e.preventDefault(); loc_(); } }, h('h2', null, 'Đơn hàng'), h('div.qt-loc', null, o('Tìm đơn', tim), o('Lọc', loc), h('button.pill.red', { type: 'submit' }, 'Tìm'))), don);
+    loc.addEventListener('change', loc_); napTren(); napDon();
+  }
+  function veBan(d, lai) {
+    const the = (t, n, phu) => h('div', null, h('span', null, t), h('b', null, n), phu && h('small', null, phu)), dangBan = d.mo_ban && !d.mo_thu, coTk = !!d.so_tk, b = bao(), b2 = h('p.tk-bao', { role: 'status', id: 'bluu' });
+    const gia = h('input.fld', { id: 'bgia', type: 'number', min: 10000, max: 10000000, step: 1000, required: true, value: d.gia }), nh = chon('bnh', [['', 'Chọn ngân hàng'], ...NH], d.ma_nh || ''), stk = h('input.fld', { id: 'bstk', autocomplete: 'off', required: true, pattern: '[A-Za-z0-9]{5,25}', maxlength: 25, value: d.so_tk || '' }), chu = h('input.fld', { id: 'bchu', autocomplete: 'off', required: true, maxlength: 80, value: d.chu_tk || '' });
+    nh.required = true;
+    const dia = cfg.url + '/functions/v1/sepay', chep = nut('Chép', async () => { try { await navigator.clipboard.writeText(dia); chep.textContent = 'Đã chép'; } catch { nhan(b2, 'Không chép được. Bạn bôi đen địa chỉ để chép.', true); } });
+    const doi = () => hoi(dangBan ? 'Dừng bán Pro?' : 'Mở bán Pro?', dangBan ? 'Người dùng không mua được nữa. Ai đã mua vẫn dùng đến hết hạn. Các mục Pro vẫn khóa với người chưa mua.' : 'Người dùng sẽ thấy nút Mua Pro giá ' + tien(d.gia) + ' cho ' + d.thang + ' tháng. Các mục Pro hết mở miễn phí, ai chưa mua sẽ bị khóa.' + (d.sepay_luc ? '' : ' SePay chưa báo giao dịch nào về, bạn nên mua thử một đơn trước.'), dangBan ? 'Dừng bán' : 'Mở bán', () => rpc('qt_mo_ban', { p_mo: !dangBan }));
+    const LY = { thieu: 'Chưa đủ tiền', trung: 'Đơn này đã trả trước đó', can_xem: 'Đủ tiền nhưng chưa mở được gói', khong_khop: 'Không có mã đơn' };
+    return [
+      h('div.qt-so', null, the('Doanh thu tháng này', tien(d.tien_thang), so(d.xong_thang) + ' đơn'), the('Tổng doanh thu', tien(d.tien), so(d.xong) + ' đơn'), the('Chờ trả tiền', so(d.cho), 'trong 7 ngày qua'), the('Cần xem', so(d.can_xem.length), 'giao dịch chưa khớp')),
+      d.can_xem.length > 0 && h('section.card', null, h('h2', null, 'Giao dịch cần xem'), h('p.mut', null, 'Tiền đã về nhưng Pro chưa tự mở. Tìm đơn ở danh sách bên dưới rồi bấm “Đã nhận tiền”, hoặc hoàn tiền trong ứng dụng ngân hàng. Xong thì đánh dấu.'), b,
+        h('table.qt-bang', null, h('thead', null, h('tr', null, ['Lúc', 'Số tiền', 'Nội dung', 'Lý do', ''].map((t) => h('th', null, t)))), h('tbody', null, d.can_xem.map((g) => h('tr', null, h('td.so', null, ngay(g.luc, true)), h('td.so', { 'data-n': 'Số tiền' }, tien(g.so_tien)), h('td', { 'data-n': 'Nội dung' }, g.noi_dung || '(trống)'), h('td', { 'data-n': 'Lý do' }, LY[g.trang_thai], g.ma && h('small', null, g.ma + (g.email ? ', ' + g.email : ''))), h('td', null, nut('Đã xử lý', () => chay(b, () => rpc('qt_xong_giao_dich', { p_id: g.id }), lai), 'pill', { 'aria-label': 'Đã xử lý giao dịch ' + g.id }))))))),
+      h('div.two.even', null,
+        h('form.card', { onsubmit: (e) => { e.preventDefault(); chay(b2, () => rpc('qt_luu_ban_hang', { p_gia: +gia.value, p_ma_nh: nh.value, p_ten_nh: nh.selectedOptions[0].textContent, p_so_tk: stk.value.trim(), p_chu_tk: chu.value.trim() }), async () => { await lai(); nhan(document.getElementById('bluu'), 'Đã lưu.'); }); } },
+          h('h2', null, 'Giá và tài khoản nhận tiền'), o('Giá Pro cho ' + d.thang + ' tháng (đồng)', gia), o('Ngân hàng', nh), o('Số tài khoản', stk), o('Tên chủ tài khoản', chu), h('p.mut', null, 'Nếu SePay cấp số tài khoản ảo (VA) để nhận tiền thì điền số đó.'), b2, h('div', null, h('button.pill.red', { type: 'submit' }, 'Lưu'))),
+        h('div.qt-than', null,
+          h('section.card', null, h('h2', null, 'Bán Pro'), h('p', null, dangBan ? 'Đang bán, giá ' + tien(d.gia) + ' cho ' + d.thang + ' tháng.' : d.mo_ban ? 'Tạm dừng, vì các mục Pro đang mở miễn phí.' : coTk ? 'Chưa mở bán. Chỉ quản trị viên thấy nút mua để thử.' : 'Chưa mở bán. Điền tài khoản nhận tiền trước.'), h('div.qt-nut', null, nut(dangBan ? 'Dừng bán' : 'Mở bán', doi, dangBan ? 'pill' : 'pill.red', { disabled: !coTk }), coTk && h('a.pill', { href: '../?mua' }, dangBan ? 'Xem trang mua' : 'Mua thử'))),
+          h('section.card', null, h('h2', null, 'Kết nối SePay'), h('p', null, d.sepay_luc ? 'Giao dịch gần nhất SePay báo về: ' + ngay(d.sepay_luc, true) + '.' : 'SePay chưa báo giao dịch nào về.'), h('p.mut', null, 'Địa chỉ webhook để dán vào SePay:'), h('p', null, h('code.qt-ma', null, dia)), h('div', null, chep)))),
+    ];
+  }
+  function veDon(d, xong, nap) {
+    return [h('section.card', null, d.ds.length ? h('table.qt-bang', null, h('thead', null, h('tr', null, ['Đơn', 'Tài khoản', 'Số tiền', 'Tạo lúc', 'Trạng thái'].map((t) => h('th', null, t)))), h('tbody', null, d.ds.map((x) => h('tr', null, h('td', null, h('b', null, x.ma)), h('td', { 'data-n': 'Tài khoản' }, x.email || 'Đã xóa'), h('td.so', { 'data-n': 'Số tiền' }, tien(x.so_tien)), h('td.so', { 'data-n': 'Tạo lúc' }, ngay(x.tao, true)),
+      h('td', { 'data-n': 'Trạng thái' }, x.trang_thai === 'xong' ? [h('span.qt-nhan.pro', null, 'Đã trả'), h('small', null, ngay(x.xong, true) + (x.cach === 'tay' ? ', duyệt tay' : ''))] : [h('span.qt-nhan', null, 'Chờ trả tiền'), nut('Đã nhận tiền', () => { const b = bao(); moHop(h('h2', { id: 'hop-ten' }, 'Mở Pro cho đơn ' + x.ma + '?'), h('p', null, 'Chỉ bấm khi bạn đã thấy ' + tien(x.so_tien) + ' trong tài khoản ngân hàng. ' + (x.email || 'Tài khoản này') + ' sẽ có Pro ' + x.thang + ' tháng.'), b, h('div.qt-nut', null, nut('Đã nhận tiền, mở Pro', () => chay(b, () => rpc('qt_duyet_don', { p_id: x.id }), () => { dong(); xong(); }), 'pill.red'), nut('Hủy', dong))); }, 'pill', { 'aria-label': 'Đã nhận tiền đơn ' + x.ma })]))))) : h('p', null, st.dtim || st.dloc !== 'tat_ca' ? 'Không có đơn nào khớp.' : 'Chưa có đơn hàng nào.'),
+      lat(d, st.dtrang, 'đơn', (n) => { st.dtrang = n; nap(); }))];
+  }
+
   function nhatKy(than) {
-    const CHU = { cap_goi: (c) => (c.goi === 'free' ? 'Chuyển về gói Bình thường' : 'Cấp gói ' + (TEN[c.goi] || c.goi) + (c.het_han ? ', dùng đến ' + ngay(c.het_han) : ', không giới hạn')), khoa: () => 'Khóa tài khoản', mo_khoa: () => 'Mở khóa tài khoản', mo_thu: (c) => (c.mo ? 'Mở miễn phí các mục Pro' : 'Khóa các mục Pro') };
-    const nap = () => tai(than, () => rpc('qt_nhat_ky', { p_trang: st.nk }), (d) => [h('section.card', null, d.ds.length ? h('table.qt-bang', null, h('thead', null, h('tr', null, ['Lúc', 'Việc', 'Tài khoản', 'Người làm'].map((t) => h('th', null, t)))), h('tbody', null, d.ds.map((x) => h('tr', null, h('td.so', null, ngay(x.luc, true)), h('td', null, CHU[x.viec] ? CHU[x.viec](x.ct) : x.viec), h('td', { 'data-n': 'Tài khoản' }, x.ten || (x.viec === 'mo_thu' ? 'Toàn hệ thống' : 'Đã xóa')), h('td', { 'data-n': 'Người làm' }, x.ai || 'Đã xóa'))))) : h('p', null, 'Chưa có thay đổi nào. Mỗi lần đổi gói, khóa tài khoản hoặc mở, khóa mục Pro sẽ được ghi ở đây.'), lat(d, st.nk, 'thay đổi', (n) => { st.nk = n; nap(); }))]);
+    const CHU = { cap_goi: (c) => (c.goi === 'free' ? 'Chuyển về gói Bình thường' : 'Cấp gói ' + (TEN[c.goi] || c.goi) + (c.het_han ? ', dùng đến ' + ngay(c.het_han) : ', không giới hạn')), khoa: () => 'Khóa tài khoản', mo_khoa: () => 'Mở khóa tài khoản', mo_thu: (c) => (c.mo ? 'Mở miễn phí các mục Pro' : 'Khóa các mục Pro'), mua_goi: (c) => 'Mua gói ' + TEN[c.goi] + ', ' + tien(c.so_tien) + ', đơn ' + c.ma, duyet_don: (c) => 'Duyệt tay đơn ' + c.ma + ', ' + tien(c.so_tien), ban_hang: (c) => 'Đổi giá hoặc tài khoản nhận tiền: ' + tien(c.gia) + ', ' + c.ten_nh + ' ' + c.so_tk, mo_ban: (c) => (c.mo ? 'Mở bán Pro' : 'Dừng bán Pro'), xem_giao_dich: (c) => 'Đánh dấu đã xử lý giao dịch ' + c.giao_dich };
+    const CHUNG = ['mo_thu', 'mo_ban', 'ban_hang', 'xem_giao_dich'];
+    const nap = () => tai(than, () => rpc('qt_nhat_ky', { p_trang: st.nk }), (d) => [h('section.card', null, d.ds.length ? h('table.qt-bang', null, h('thead', null, h('tr', null, ['Lúc', 'Việc', 'Tài khoản', 'Người làm'].map((t) => h('th', null, t)))), h('tbody', null, d.ds.map((x) => h('tr', null, h('td.so', null, ngay(x.luc, true)), h('td', null, CHU[x.viec] ? CHU[x.viec](x.ct) : x.viec), h('td', { 'data-n': 'Tài khoản' }, x.ten || (CHUNG.includes(x.viec) ? 'Toàn hệ thống' : 'Đã xóa')), h('td', { 'data-n': 'Người làm' }, x.ai || (x.viec === 'mua_goi' ? 'Tự động' : 'Đã xóa')))))) : h('p', null, 'Chưa có thay đổi nào. Mỗi lần đổi gói, khóa tài khoản, bán hàng hoặc mở, khóa mục Pro sẽ được ghi ở đây.'), lat(d, st.nk, 'thay đổi', (n) => { st.nk = n; nap(); }))]);
     nap();
   }
 

@@ -22,9 +22,15 @@
     a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HINH[k]}"/></svg>`;
     const d = tao('div', a); tao('b', d, ten); tao('small', d, /^https:/.test(chu) ? 'Mở Zalo' : chu);
   });
-  const mo = (x, ve) => { bang.hidden = !x; nut.setAttribute('aria-expanded', x); if (x) dong.focus(); else if (ve) nut.focus(); };
+  /* Dòng ủng hộ chỉ hiện khi mua được Pro, vì trước đó mọi mục đang mở miễn phí và chưa có trang thanh toán. */
+  const ung = tao('button', bang, '', 'htung'); ung.type = 'button'; ung.hidden = true;
+  ung.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.450-1.320C5.400 15.360 2 12.280 2 8.500 2 5.420 4.420 3 7.500 3c1.740 0 3.410.810 4.500 2.090C13.090 3.810 14.760 3 16.500 3 19.580 3 22 5.420 22 8.500c0 3.780-3.400 6.860-8.550 11.540z"/></svg>';
+  tao('b', ung, 'Ủng hộ nhà phát triển để mở khóa toàn bộ tính năng');
+  ung.addEventListener('click', () => { mo(false); Goi.mo(); });
+  const mo = (x, ve) => { bang.hidden = !x; nut.setAttribute('aria-expanded', x); if (x) { Goi.trang(); ung.hidden = !(Goi.st.ban && Goi.st.goi === 'free'); } if (x) dong.focus(); else if (ve) nut.focus(); };
   nut.addEventListener('click', () => mo(bang.hidden, true)); dong.addEventListener('click', () => mo(false, true));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bang.hidden) mo(false, true); });
   document.addEventListener('click', (e) => { if (!bang.hidden && !bang.contains(e.target) && !nut.contains(e.target)) mo(false); });
+  Store.subscribe(() => { ung.hidden = !(Goi.st.ban && Goi.st.goi === 'free'); });
   nut.hidden = false;
 })();

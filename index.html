@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 </head>
 <body>
 <div id="app"></div>
@@ -142,9 +142,18 @@
 <sc-if value="{{ is.mod }}" hint-placeholder-val="{{ false }}"><h1 class="hi"><img class="ti" src="{{ X.i }}" alt="" aria-hidden="true"><span>{{ X.t }}</span></h1><div class="two"><section class="card"><h2>Dự kiến gồm</h2><div><sc-for list="{{ X.xs }}" as="x" hint-placeholder-count="4"><div class="row" style="justify-content:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="#C79A3D" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.62L12 2L9.19 8.62L2 9.24l5.45 4.73L5.82 21z"></path></svg><span>{{ x }}</span></div></sc-for></div></section><section class="card"><span class="tag" style="align-self:flex-start">{{ X.p }}</span><p>{{ X.n }}</p><button class="pill" onClick="{{ goAll }}">Xem tất cả tính năng</button></section></div></sc-if>
 
 <sc-if value="{{ is.goi }}" hint-placeholder-val="{{ false }}"><h1 class="hi"><img class="ti" src="assets/logo.webp" alt="" aria-hidden="true"><span>Các gói Huyền Lịch</span></h1>
-<div class="goi-ba"><sc-for list="{{ GO.the }}" as="x"><section class="{{ x.c }}"><h2 class="serif">{{ x.t }}</h2><p>{{ x.d }}</p><p class="goi-gia">{{ x.gia }}</p><sc-if value="{{ x.dung }}"><p class="mut">Gói bạn đang dùng</p></sc-if></section></sc-for></div>
+<div class="goi-ba"><sc-for list="{{ GO.the }}" as="x"><section class="{{ x.c }}"><h2 class="serif">{{ x.t }}</h2><p>{{ x.d }}</p><p class="goi-gia">{{ x.gia }}</p><sc-if value="{{ x.dung }}"><p class="mut">Gói bạn đang dùng</p></sc-if><sc-if value="{{ x.mua }}"><button class="pill" onClick="{{ x.bam }}">{{ x.mua }}</button></sc-if></section></sc-for></div>
 <sc-if value="{{ GO.loi }}"><p class="warn" role="status">Chưa kiểm tra được gói của bạn. <button class="lnk" onClick="{{ GO.lai }}">Thử lại</button></p></sc-if>
 <section class="card"><h2>So sánh từng nhóm</h2><p class="mut">Pro có mọi mục của Bình thường. VIP có mọi mục của Pro.</p><div class="goi-bang"><sc-for list="{{ GO.bang }}" as="g"><div class="goi-hang"><h3 class="serif">{{ g.t }}</h3><sc-for list="{{ g.cot }}" as="c"><div><b>{{ c.n }}</b><sc-if value="{{ c.trong }}"><p class="mut">{{ c.trong }}</p></sc-if><ul><sc-for list="{{ c.xs }}" as="x"><li>{{ x.t }}<sc-if value="{{ x.s }}"> <span class="goi-sap">sắp có</span></sc-if></li></sc-for></ul></div></sc-for></div></sc-for></div></section></sc-if>
+
+<sc-if value="{{ is.mua }}"><h1>Mua gói Pro</h1>
+<sc-if value="{{ MU.dang }}"><section class="card"><p role="status">Đang tạo đơn…</p></section></sc-if>
+<sc-if value="{{ MU.loi }}"><section class="card"><p role="status">{{ MU.msg }}</p><div class="tk-hang"><button class="pill" onClick="{{ MU.veGoi }}">Xem các gói</button><button class="pill red" onClick="{{ MU.thuLai }}">Thử lại</button></div></section></sc-if>
+<sc-if value="{{ MU.tra }}"><div class="mua"><section class="card mua-qr"><h2>Quét mã để trả {{ MU.gia }}</h2><img src="{{ MU.qr }}" alt="{{ MU.alt }}"><p class="mut">Mở ứng dụng ngân hàng rồi quét mã. Nếu đang dùng điện thoại này, bạn lưu ảnh rồi chọn ảnh trong mục quét QR.</p><a class="pill" href="{{ MU.qr }}" download="{{ MU.tep }}">Lưu ảnh QR</a></section>
+<section class="card"><h2>Hoặc chuyển khoản tay</h2><div><sc-for list="{{ MU.dong }}" as="x"><div class="row"><span>{{ x.t }}</span><span class="mua-gt"><b>{{ x.v }}</b><sc-if value="{{ x.co }}"><button class="pill" aria-label="{{ x.nhan }}" onClick="{{ x.chep }}">{{ x.nut }}</button></sc-if></span></div></sc-for></div><p>Giữ đúng nội dung chuyển khoản để Pro tự mở cho tài khoản của bạn.</p><p class="tk-bao loi">{{ MU.msg }}</p>
+<div role="status"><sc-if value="{{ MU.thieu }}"><p class="warn">{{ MU.thieuChu }}</p></sc-if><sc-if value="{{ MU.canXem }}"><p class="warn">Đã nhận tiền nhưng chưa tự mở được Pro. Bạn bấm nút Hỗ trợ và gửi mã đơn để được mở nhé.</p></sc-if><sc-if value="{{ MU.cho }}"><p class="mua-cho"><i aria-hidden="true"></i>Đang chờ tiền về. Trang này tự cập nhật.</p></sc-if><sc-if value="{{ MU.nghi }}"><p class="warn">Chưa thấy tiền về. Nếu bạn đã chuyển, Pro vẫn tự mở khi ngân hàng báo có. <button class="lnk" onClick="{{ MU.hoiLai }}">Kiểm tra lại</button></p></sc-if></div>
+<p class="mut">Pro dùng {{ MU.thang }} tháng và không tự gia hạn. Nếu còn hạn, thời gian mua thêm được cộng vào sau hạn cũ.</p></section></div></sc-if>
+<sc-if value="{{ MU.xong }}"><section class="card mua-xong" role="status"><img class="tk-logo" src="assets/logo.webp" alt="" aria-hidden="true"><h2>Đã mở gói Pro</h2><p>Cảm ơn bạn. Pro dùng đến {{ MU.han }}.</p><div class="tk-hang"><button class="pill" onClick="{{ MU.veGoi }}">Xem gói của bạn</button><button class="pill red" onClick="{{ MU.veTu }}">Mở Tử vi</button></div></section></sc-if></sc-if>
 
 <sc-if value="{{ is.dn }}"><section class="card tk-dn"><img class="tk-logo" src="assets/logo.webp" alt="" aria-hidden="true"><h1>{{ U.tieu }}</h1><sc-if value="{{ U.wait }}"><p>Đang kiểm tra phiên đăng nhập…</p></sc-if><sc-if value="{{ U.http }}"><p>Đăng nhập chỉ mở trên kết nối bảo mật (HTTPS). Nhắc việc và sổ giỗ vẫn được lưu trên thiết bị này.</p></sc-if><sc-if value="{{ U.down }}"><p>Đăng nhập đang tạm ngưng. Nhắc việc và sổ giỗ vẫn được lưu trên thiết bị này.</p></sc-if><sc-if value="{{ U.form }}"><sc-if value="{{ U.the }}"><div class="tk-the" role="group" aria-label="Chọn đăng nhập hoặc tạo tài khoản"><button class="{{ U.tabVao }}" aria-pressed="{{ U.ariaVao }}" onClick="{{ U.toVao }}">Đăng nhập</button><button class="{{ U.tabMoi }}" aria-pressed="{{ U.ariaMoi }}" onClick="{{ U.toMoi }}">Tạo tài khoản</button></div></sc-if><p>{{ U.moTa }}</p>
 <form class="tk-form" onSubmit="{{ U.gui }}"><sc-if value="{{ U.coTen }}"><label class="lab" for="tkten">Họ và tên (không bắt buộc)<input id="tkten" class="fld" type="text" value="{{ U.ten }}" onChange="{{ U.setTen }}" autoComplete="name" maxlength="120"></label></sc-if><sc-if value="{{ U.coMail }}"><label class="lab" for="mail">Email<input id="mail" class="fld" type="email" value="{{ U.mail }}" onChange="{{ U.setMail }}" autoComplete="email" required="{{ true }}"></label></sc-if><sc-if value="{{ U.coMk }}"><label class="lab" for="mk">{{ U.nhanMk }}<input id="mk" class="fld" type="{{ U.kieu }}" value="{{ U.mk }}" onChange="{{ U.setMk }}" autoComplete="{{ U.acMk }}" required="{{ true }}" maxlength="72"></label></sc-if><sc-if value="{{ U.coLai }}"><label class="lab" for="mk2">Nhập lại mật khẩu<input id="mk2" class="fld" type="{{ U.kieu }}" value="{{ U.mk2 }}" onChange="{{ U.setMk2 }}" autoComplete="new-password" required="{{ true }}" maxlength="72"></label></sc-if><sc-if value="{{ U.coMk }}"><div class="tk-hang"><label class="tk-hien"><input type="checkbox" checked="{{ U.hien }}" onChange="{{ U.doiHien }}">Hiện mật khẩu</label><sc-if value="{{ U.laVao }}"><button class="lnk" type="button" onClick="{{ U.toQuen }}">Quên mật khẩu?</button></sc-if></div></sc-if>
@@ -169,7 +178,9 @@
 <script src="assets/config.js?v=3"></script>
 <script src="assets/runtime.js?v=18"></script>
 <script src="assets/store.js?v=20"></script>
-<script src="assets/goi.js?v=20"></script>
+<script src="assets/qrcode.js?v=1"></script>
+<script src="assets/goi.js?v=23"></script>
+<script src="assets/thanhtoan.js?v=23"></script>
 <script src="assets/quytac.js?v=3"></script>
 <script src="assets/hoangdao.js?v=3"></script>
 <script src="assets/trang.js?v=13"></script>
@@ -182,7 +193,7 @@
 <script src="assets/tuvi.js?v=17"></script>
 <script src="assets/luantuvi.js?v=18"></script>
 <script src="assets/muctuvi.js?v=18"></script>
-<script src="assets/app.js?v=22"></script>
-<script src="assets/hotro.js?v=19"></script>
+<script src="assets/app.js?v=23"></script>
+<script src="assets/hotro.js?v=23"></script>
 </body>
 </html>
