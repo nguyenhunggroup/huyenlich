@@ -13,12 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
 <div id="app"></div>
 <noscript>Huyền Lịch cần bật JavaScript để chạy.</noscript>
 <template id="mau-pro"><sc-if value="{{ L.on }}"><div class="pro-o"><sc-if value="{{ L.thu }}"><p><span class="pro-nhan">Pro</span> Đang mở miễn phí. <button class="lnk" onClick="{{ L.goi }}">Xem các gói</button></p></sc-if><sc-if value="{{ L.tai }}"><p>Đang tải phần Pro…</p></sc-if><sc-if value="{{ L.loi }}"><p>Chưa tải được phần này. Bạn kiểm tra mạng rồi thử lại nhé.</p><button class="pill" onClick="{{ L.lai }}">Tải lại</button></sc-if><sc-if value="{{ L.khoa }}"><h3><span class="pro-nhan">Pro</span> {{ L.t }}</h3><ul><sc-for list="{{ L.xs }}" as="x"><li>{{ x.t }}</li></sc-for></ul><button class="pill red" onClick="{{ L.goi }}">Xem gói Pro</button></sc-if></div></sc-if></template>
+<button class="htro" type="button" aria-label="Hỗ trợ" aria-expanded="false" aria-controls="htbang" hidden><span>Hỗ trợ</span><img src="assets/ho-tro.webp" alt="" width="84" height="84"></button>
+<section class="htbang" id="htbang" aria-labelledby="httua" hidden></section>
 <template id="mau">
 <div class="app">
 <header class="head"><div class="in">
@@ -181,5 +183,6 @@
 <script src="assets/luantuvi.js?v=18"></script>
 <script src="assets/muctuvi.js?v=18"></script>
 <script src="assets/app.js?v=18"></script>
+<script src="assets/hotro.js?v=19"></script>
 </body>
 </html>
