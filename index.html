@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=22">
 </head>
 <body>
 <div id="app"></div>
@@ -54,7 +54,7 @@
 <div class="info"><section class="trio"><div><div style="display:flex;gap:10px;align-items:center"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="flex:none"><circle cx="18" cy="18" r="18" fill="#178A2C"></circle><path d="M10 18.500l5.500 5.500L26 13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg><h2>Việc nên làm</h2></div><p>{{ nen }}</p><button class="lnk" style="align-self:center;margin-top:auto" onClick="{{ goDay }}">Xem chi tiết ›</button></div>
 <div><div style="display:flex;gap:10px;align-items:center"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" style="flex:none"><circle cx="18" cy="18" r="18" fill="#D31412"></circle><path d="M18 9v11M18 26v.5" stroke="#fff" stroke-width="4.500" stroke-linecap="round"></path></svg><h2>Việc nên tránh</h2></div><p>{{ tranh }}</p><button class="lnk" style="align-self:center;margin-top:auto" onClick="{{ goDay }}">Xem chi tiết ›</button></div>
 <div><div style="display:flex;gap:10px;align-items:center"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path fill="#17120F" d="M12 2a10 10 0 0 1 10 10a10 10 0 0 1-10 10A10 10 0 0 1 2 12A10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8a8 8 0 0 0 8 8a4 4 0 0 1-4-4a4 4 0 0 1 4-4a4 4 0 0 0 4-4a4 4 0 0 0-4-4m0 2.5A1.5 1.5 0 0 1 13.5 8A1.5 1.5 0 0 1 12 9.5A1.5 1.5 0 0 1 10.5 8A1.5 1.5 0 0 1 12 6.5m0 8a1.5 1.5 0 0 0-1.5 1.5a1.5 1.5 0 0 0 1.5 1.5a1.5 1.5 0 0 0 1.5-1.5a1.5 1.5 0 0 0-1.5-1.5"></path></svg><h2>Tuổi hợp ngày</h2></div><p>{{ hop }}</p><button class="lnk" style="align-self:center;margin-top:auto" onClick="{{ goDay }}">Xem chi tiết ›</button></div></section><img src="assets/cat.webp" alt="" aria-hidden="true" style="width:100%;display:block;pointer-events:none"></div>
-<section class="tools"><div><img class="ti" src="assets/i-tienich.webp" alt="" aria-hidden="true"><b style="font-size:17px">Tiện ích nổi bật</b></div><sc-for list="{{ tools }}" as="t" hint-placeholder-count="7"><button onClick="{{ t.go }}"><img class="ti" src="{{ t.i }}" alt="" aria-hidden="true">{{ t.t }}</button></sc-for></section>
+<section class="tools"><div><img class="ti" src="assets/i-tienich.webp" alt="" aria-hidden="true"><b style="font-size:17px">Tiện ích nổi bật</b></div><sc-for list="{{ tools }}" as="t" hint-placeholder-count="5"><button onClick="{{ t.go }}"><img class="ti" src="{{ t.i }}" alt="" aria-hidden="true">{{ t.t }}</button></sc-for></section>
 </div></main></sc-if>
 
 <sc-if value="{{ inner }}" hint-placeholder-val="{{ false }}"><main class="page" style="zoom:{{ zoom }}">
@@ -182,7 +182,7 @@
 <script src="assets/tuvi.js?v=17"></script>
 <script src="assets/luantuvi.js?v=18"></script>
 <script src="assets/muctuvi.js?v=18"></script>
-<script src="assets/app.js?v=18"></script>
+<script src="assets/app.js?v=22"></script>
 <script src="assets/hotro.js?v=19"></script>
 </body>
 </html>
