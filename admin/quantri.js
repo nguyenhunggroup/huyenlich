@@ -95,7 +95,7 @@
         h('td', null, h('b', null, u.email || 'Không có email'), u.ten && h('small', null, u.ten), u.quan_tri && h('span.qt-nhan', null, 'Quản trị'), !u.xac_nhan && h('span.qt-nhan', null, 'Chưa xác nhận email'), u.khoa && h('span.qt-nhan.xau', null, 'Đang bị khóa')),
         h('td', { 'data-n': 'Gói' }, nhanGoi(u), u.goi !== 'free' && h('small', null, u.het_han ? 'đến ' + ngay(u.het_han) : 'không giới hạn')),
         h('td.so', { 'data-n': 'Tham gia' }, ngay(u.tao)), h('td.so', { 'data-n': 'Hoạt động gần nhất' }, ngay(u.vao, true) || 'Chưa đăng nhập'),
-        h('td', null, nut('Quản lý', () => chiTiet(u, nap), 'pill', { 'aria-label': 'Quản lý ' + (u.email || u.id) })))))) : h('p', null, st.trang > 1 ? 'Trang này không còn tài khoản nào.' : st.tim || st.loc !== 'tat_ca' ? 'Không có tài khoản nào khớp.' : 'Chưa có tài khoản nào.'),
+        h('td', null, h('div.qt-nut', null, nut('Quản lý', () => chiTiet(u, nap), 'pill', { 'aria-label': 'Quản lý ' + (u.email || u.id) }), u.goi !== 'free' && nut('Thu hồi', () => thuHoi(u, nap), 'pill', { 'aria-label': 'Thu hồi gói của ' + (u.email || u.id) }))))))) : h('p', null, st.trang > 1 ? 'Trang này không còn tài khoản nào.' : st.tim || st.loc !== 'tat_ca' ? 'Không có tài khoản nào khớp.' : 'Chưa có tài khoản nào.'),
       lat(d, st.trang, 'tài khoản', (n) => { st.trang = n; nap(); }))];
     });
     than.replaceChildren(h('form.card', { onsubmit: (e) => { e.preventDefault(); st.tim = tim.value.trim(); st.trang = 1; nap(); } }, h('div.qt-loc', null, o('Tìm người dùng', tim), o('Lọc', loc), h('button.pill.red', { type: 'submit' }, 'Tìm'))), ds);
@@ -114,11 +114,17 @@
   function hoi(tua, chu, nutChu, viec) {
     const b = bao(); moHop(h('h2', { id: 'hop-ten' }, tua), h('p', null, chu), b, h('div.qt-nut', null, nut(nutChu, () => chay(b, viec, () => { dong(); ve(); }), 'pill.red'), nut('Hủy', dong)));
   }
+  function thuHoi(u, nap) {
+    const b = bao(), ten = TEN[u.goi];
+    moHop(h('h2', { id: 'hop-ten' }, 'Thu hồi gói ' + ten + '?'), h('p', null, (u.email || 'Tài khoản này') + ' về gói Bình thường ngay, phần thời gian còn lại' + (u.het_han ? ' đến ' + ngay(u.het_han) : '') + ' sẽ mất. Dữ liệu đã lưu vẫn giữ nguyên.'),
+      h('p.mut', null, 'Tiền đã trả không tự hoàn. Nếu cần hoàn, bạn chuyển lại trong ứng dụng ngân hàng.'), b,
+      h('div.qt-nut', null, nut('Thu hồi gói ' + ten, () => chay(b, () => rpc('qt_cap_goi', { p_id: u.id, p_goi: 'free', p_thang: null }), () => { Object.assign(u, { goi: 'free', het_han: null }); nap(); chiTiet(u, nap); nhan(hop.querySelector('.tk-bao'), 'Đã thu hồi gói ' + ten + '.'); }), 'pill.red'), nut('Hủy', () => chiTiet(u, nap))));
+  }
   function chiTiet(u, nap) {
-    const goi = chon('dgoi', [['free', 'Bình thường'], ['pro', 'Pro'], ['vip', 'VIP']], u.goi === 'free' ? 'pro' : u.goi), thang = chon('dthang', THANG, '12'), b1 = bao(), b2 = bao(), oThang = o('Thời gian', thang), kq = h('p.mut'), luu = nut('', () => chay(b1, () => rpc('qt_cap_goi', { p_id: u.id, p_goi: goi.value, p_thang: goi.value === 'free' || !thang.value ? null : +thang.value }), (han) => { Object.assign(u, { goi: goi.value, het_han: han }); nap(); chiTiet(u, nap); nhan(hop.querySelector('.tk-bao'), 'Đã lưu.'); }), 'pill.red');
+    const goi = chon('dgoi', [['pro', 'Pro'], ['vip', 'VIP']], u.goi === 'free' ? 'pro' : u.goi), thang = chon('dthang', THANG, '12'), b1 = bao(), b2 = bao(), kq = h('p.mut'), luu = nut('', () => chay(b1, () => rpc('qt_cap_goi', { p_id: u.id, p_goi: goi.value, p_thang: thang.value ? +thang.value : null }), (han) => { Object.assign(u, { goi: goi.value, het_han: han }); nap(); chiTiet(u, nap); nhan(hop.querySelector('.tk-bao'), 'Đã lưu.'); }), 'pill.red');
     const tinh = () => {
-      const f = goi.value === 'free', cong = goi.value === u.goi && u.het_han; oThang.hidden = f; luu.disabled = f && u.goi === 'free'; luu.textContent = f ? 'Chuyển về Bình thường' : cong ? 'Gia hạn' : 'Cấp gói ' + TEN[goi.value];
-      kq.textContent = f ? (u.goi === 'free' ? 'Tài khoản đang ở gói Bình thường.' : 'Gói ' + TEN[u.goi] + ' dừng ngay.') : !thang.value ? 'Dùng không giới hạn thời gian.' : cong ? 'Cộng thêm vào hạn hiện tại, ' + ngay(u.het_han) + '.' : u.goi !== 'free' ? 'Tính từ hôm nay và thay cho gói ' + TEN[u.goi] + ' đang dùng.' : 'Tính từ hôm nay.';
+      const cong = goi.value === u.goi && u.het_han; luu.textContent = cong ? 'Gia hạn' : 'Cấp gói ' + TEN[goi.value];
+      kq.textContent = !thang.value ? 'Dùng không giới hạn thời gian.' : cong ? 'Cộng thêm vào hạn hiện tại, ' + ngay(u.het_han) + '.' : u.goi !== 'free' ? 'Tính từ hôm nay và thay cho gói ' + TEN[u.goi] + ' đang dùng.' : 'Tính từ hôm nay.';
     };
     goi.addEventListener('change', tinh); thang.addEventListener('change', tinh); tinh();
     const tt = [['Tên', u.ten || 'Chưa điền'], ['Tham gia', ngay(u.tao, true)], ['Email', u.xac_nhan ? 'Đã xác nhận' : 'Chưa xác nhận'], ['Hoạt động', ngay(u.vao, true) || 'Chưa đăng nhập'], ['Gói', TEN[u.goi] + (u.goi === 'free' ? '' : u.het_han ? ', đến ' + ngay(u.het_han) : ', không giới hạn')], ['Đã lưu', so(u.nhac) + ' nhắc việc, ' + so(u.gio) + ' người trong sổ giỗ']];
@@ -126,9 +132,10 @@
       if (!u.khoa && !chac) { chac = true; nk.textContent = 'Bấm lần nữa để khóa'; nk.className = 'pill red'; return; }
       chay(b2, () => rpc('qt_khoa', { p_id: u.id, p_khoa: !u.khoa }), () => { u.khoa = !u.khoa; nap(); chiTiet(u, nap); nhan(hop.querySelectorAll('.tk-bao')[1], u.khoa ? 'Đã khóa.' : 'Đã mở khóa.'); });
     });
-    moHop(h('div.qt-dau', null, h('h2', { id: 'hop-ten' }, u.email || 'Không có email'), nut('Đóng', dong)), h('dl.qt-tt', null, tt.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])),
-      h('section', null, h('h3', null, 'Đổi gói'), h('div.qt-hai', null, o('Gói', goi), oThang), kq, b1, h('div', null, luu)),
-      h('section', null, h('h3', null, 'Khóa tài khoản'), u.quan_tri ? h('p.mut', null, 'Không khóa được tài khoản quản trị.') : [h('p.mut', null, u.khoa ? 'Người này đang không đăng nhập được.' : 'Người này sẽ không đăng nhập được nữa. Máy đang đăng nhập bị thoát trong vòng một giờ. Dữ liệu vẫn giữ nguyên.'), b2, h('div', null, nk)]));
+    moHop(...[h('div.qt-dau', null, h('h2', { id: 'hop-ten' }, u.email || 'Không có email'), nut('Đóng', dong)), h('dl.qt-tt', null, tt.map(([k, v]) => [h('dt', null, k), h('dd', null, v)])),
+      h('section', null, h('h3', null, u.goi === 'free' ? 'Cấp gói' : 'Gia hạn hoặc đổi gói'), h('div.qt-hai', null, o('Gói', goi), o('Thời gian', thang)), kq, b1, h('div', null, luu)),
+      u.goi !== 'free' && h('section', null, h('h3', null, 'Thu hồi gói'), h('div', null, nut('Thu hồi gói ' + TEN[u.goi], () => thuHoi(u, nap)))),
+      h('section', null, h('h3', null, 'Khóa tài khoản'), u.quan_tri ? h('p.mut', null, 'Không khóa được tài khoản quản trị.') : [h('p.mut', null, u.khoa ? 'Người này đang không đăng nhập được.' : 'Người này sẽ không đăng nhập được nữa. Máy đang đăng nhập bị thoát trong vòng một giờ. Dữ liệu vẫn giữ nguyên.'), b2, h('div', null, nk)])].filter(Boolean));
   }
 
   /* Bán hàng ----------------------------------------------------------------- */
@@ -173,7 +180,7 @@
   }
 
   function nhatKy(than) {
-    const CHU = { cap_goi: (c) => (c.goi === 'free' ? 'Chuyển về gói Bình thường' : 'Cấp gói ' + (TEN[c.goi] || c.goi) + (c.het_han ? ', dùng đến ' + ngay(c.het_han) : ', không giới hạn')), khoa: () => 'Khóa tài khoản', mo_khoa: () => 'Mở khóa tài khoản', mo_thu: (c) => (c.mo ? 'Mở miễn phí các mục Pro' : 'Khóa các mục Pro'), mua_goi: (c) => 'Mua gói ' + TEN[c.goi] + ', ' + tien(c.so_tien) + ', đơn ' + c.ma, duyet_don: (c) => 'Duyệt tay đơn ' + c.ma + ', ' + tien(c.so_tien), ban_hang: (c) => 'Đổi giá hoặc tài khoản nhận tiền: ' + tien(c.gia) + ', ' + c.ten_nh + ' ' + c.so_tk, mo_ban: (c) => (c.mo ? 'Mở bán Pro' : 'Dừng bán Pro'), xem_giao_dich: (c) => 'Đánh dấu đã xử lý giao dịch ' + c.giao_dich };
+    const CHU = { cap_goi: (c) => (c.goi === 'free' ? 'Thu hồi gói, về Bình thường' : 'Cấp gói ' + (TEN[c.goi] || c.goi) + (c.het_han ? ', dùng đến ' + ngay(c.het_han) : ', không giới hạn')), khoa: () => 'Khóa tài khoản', mo_khoa: () => 'Mở khóa tài khoản', mo_thu: (c) => (c.mo ? 'Mở miễn phí các mục Pro' : 'Khóa các mục Pro'), mua_goi: (c) => 'Mua gói ' + TEN[c.goi] + ', ' + tien(c.so_tien) + ', đơn ' + c.ma, duyet_don: (c) => 'Duyệt tay đơn ' + c.ma + ', ' + tien(c.so_tien), ban_hang: (c) => 'Đổi giá hoặc tài khoản nhận tiền: ' + tien(c.gia) + ', ' + c.ten_nh + ' ' + c.so_tk, mo_ban: (c) => (c.mo ? 'Mở bán Pro' : 'Dừng bán Pro'), xem_giao_dich: (c) => 'Đánh dấu đã xử lý giao dịch ' + c.giao_dich };
     const CHUNG = ['mo_thu', 'mo_ban', 'ban_hang', 'xem_giao_dich'];
     const nap = () => tai(than, () => rpc('qt_nhat_ky', { p_trang: st.nk }), (d) => [h('section.card', null, d.ds.length ? h('table.qt-bang', null, h('thead', null, h('tr', null, ['Lúc', 'Việc', 'Tài khoản', 'Người làm'].map((t) => h('th', null, t)))), h('tbody', null, d.ds.map((x) => h('tr', null, h('td.so', null, ngay(x.luc, true)), h('td', null, CHU[x.viec] ? CHU[x.viec](x.ct) : x.viec), h('td', { 'data-n': 'Tài khoản' }, x.ten || (CHUNG.includes(x.viec) ? 'Toàn hệ thống' : 'Đã xóa')), h('td', { 'data-n': 'Người làm' }, x.ai || (x.viec === 'mua_goi' ? 'Tự động' : 'Đã xóa')))))) : h('p', null, 'Chưa có thay đổi nào. Mỗi lần đổi gói, khóa tài khoản, bán hàng hoặc mở, khóa mục Pro sẽ được ghi ở đây.'), lat(d, st.nk, 'thay đổi', (n) => { st.nk = n; nap(); }))]);
     nap();
