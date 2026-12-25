@@ -132,6 +132,7 @@ const Store = (() => {
     email_address_invalid: 'Địa chỉ email không hợp lệ.', validation_failed: 'Địa chỉ email không hợp lệ.',
     weak_password: 'Mật khẩu này quá dễ đoán. Bạn chọn mật khẩu khác nhé.', same_password: 'Mật khẩu mới phải khác mật khẩu cũ.',
     over_email_send_rate_limit: 'Vừa gửi thư xong hoặc đã gửi quá nhiều. Bạn chờ một phút rồi thử lại; nếu vẫn báo lỗi, thử lại sau một giờ.', over_request_rate_limit: 'Bạn thử quá nhiều lần. Chờ vài phút rồi thử lại nhé.',
+    user_banned: 'Tài khoản này đang bị khóa. Bạn liên hệ hỗ trợ nhé.',
     signup_disabled: 'Hiện chưa mở đăng ký tài khoản mới.', reauthentication_needed: 'Bạn đăng xuất, đăng nhập lại rồi đổi mật khẩu nhé.',
     session_not_found: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.',
   };

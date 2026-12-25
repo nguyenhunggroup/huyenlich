@@ -3,14 +3,14 @@
 const Goi = (() => {
   const BAN = 1, GIO_TOI_DA = 5, TEN = { free: 'Bình thường', pro: 'Pro', vip: 'VIP' };
   /* viec: cho | dang | mo | khoa | loi */
-  const st = { viec: 'cho', goi: 'free', het: null, thu: false, uid: undefined };
+  const st = { viec: 'cho', goi: 'free', het: null, thu: false, qt: false, uid: undefined };
   let lan = 0, ma = null;
   const nap = (chu) => { window.HL_PRO = null; const e = document.createElement('script'); e.textContent = chu; document.head.append(e); e.remove(); if (!window.HL_PRO) throw new Error('ma pro'); ma = window.HL_PRO; delete window.HL_PRO; };
   async function tai() {
     const n = ++lan; Object.assign(st, { viec: 'dang', uid: Store.state.uid }); let q = null;
     try {
       q = await Store.rpc('goi_cua_toi'); if (n !== lan) return;
-      Object.assign(st, { goi: q.goi, het: q.het_han ? Date.parse(q.het_han) : null, thu: q.mo_thu });
+      Object.assign(st, { goi: q.goi, het: q.het_han ? Date.parse(q.het_han) : null, thu: q.mo_thu, qt: q.quan_tri === true });
       if (!q.pro) { ma = null; st.viec = 'khoa'; } else { if (!ma) { const c = await Store.rpc('lay_ma_pro', { p_ban: BAN }); if (n !== lan) return; nap(c); } st.viec = 'mo'; }
     } catch { if (n !== lan) return; ma = null; st.viec = 'loi'; if (!q) Object.assign(st, { goi: 'free', het: null, thu: false }); }
     Store.bao(); if (q?.pro) Store.dongBoLai();
@@ -49,7 +49,7 @@ const mucGoi = () => {
   return {
     the: the.map(([k, d, gia]) => ({ t: Goi.TEN[k], d, gia, dung: st.goi === k, c: 'goi-the' + (k === 'pro' ? ' pro' : '') })),
     bang: BANG_GOI.map(([t, a, b, c]) => ({ t, cot: [['Bình thường', muc(a, 'Không có')], ['Pro', muc(b, 'Như Bình thường')], ['VIP', muc(c, 'Như Pro')]].map(([n, m], i) => ({ n: i && m.xs.length ? n + ', thêm' : n, ...m })) })),
-    ten: Goi.TEN[st.goi], loi: st.viec === 'loi', dang: st.viec === 'dang' || st.viec === 'cho', biet: st.viec === 'mo' || st.viec === 'khoa', lai: Goi.dong().lai, xem: Goi.xemGoi,
+    ten: Goi.TEN[st.goi], quanTri: st.qt && (st.viec === 'mo' || st.viec === 'khoa'), loi: st.viec === 'loi', dang: st.viec === 'dang' || st.viec === 'cho', biet: st.viec === 'mo' || st.viec === 'khoa', lai: Goi.dong().lai, xem: Goi.xemGoi,
     ghi: st.goi !== 'free' ? (st.het ? 'Dùng đến ' + dmy(Math.floor((st.het + 7 * 36e5) / 864e5) + 2440588) + '.' : 'Không giới hạn thời gian.') : st.thu ? 'Các mục Pro đang mở miễn phí cho mọi người.' : 'Pro chưa mở bán.',
   };
 };
