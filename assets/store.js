@@ -17,10 +17,11 @@ const Store = (() => {
   const load = (key) => { try { const c = JSON.parse(localStorage.getItem(key)); return { items: (c.items || []).filter(valid), pending: c.pending || {} }; } catch { return { items: [], pending: {} }; } };
   const persist = (key, c) => localStorage.setItem(key, JSON.stringify(c));
 
+  const back = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
   /* Đăng nhập cần HTTPS: phiên đăng nhập không được đi qua kết nối không mã hóa. */
   const cfg = window.HUYEN_LICH || {}, secure = window.isSecureContext;
   const db = secure && cfg.url && cfg.key && window.supabase ? window.supabase.createClient(cfg.url, cfg.key, { auth: { flowType: 'pkce' } }) : null;
-  const state = { items: [], user: null, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure };
+  const state = { items: [], user: null, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure, profile: null, profileStatus: 'none', recovery: false, codeFailed: false };
   let cache = load(GUEST), uid = null, running = false, again = false;
   const subs = new Set(), emit = () => { state.items = cache.items; state.guest = uid ? load(GUEST).items.length : 0; subs.forEach((f) => f()); };
   state.items = cache.items;
@@ -81,25 +82,57 @@ const Store = (() => {
     try { persist(uid ? accountKey(uid) : GUEST, c); } catch { return false; }
     cache = c; emit(); sync(); return true;
   }
+  /* Thông tin cá nhân chỉ giữ trong bộ nhớ tạm của trang, không ghi xuống thiết bị. */
+  const toProfile = (r) => ({ ten: r?.display_name || '', ngay: r?.birth_date || '', gio: (r?.birth_time || '').slice(0, 5), gioi: r?.gender || '', noi: r?.address || '' });
+  async function loadProfile(user) {
+    const id = user.id; state.profileStatus = 'loading'; emit();
+    try {
+      const [row] = await run(db.from('profiles').select('display_name,birth_date,birth_time,gender,address').eq('id', id));
+      if (uid !== id) return;
+      state.profile = toProfile(row || { display_name: String(user.user_metadata?.display_name || '').slice(0, 120) }); state.profileStatus = 'ready';
+    } catch { if (uid !== id) return; state.profileStatus = 'error'; }
+    emit();
+  }
   function open(user) {
-    const id = user?.id ?? null; state.checking = false; state.user = user ? { email: user.email } : null;
+    const id = user?.id ?? null; state.codeFailed = state.checking && back.has('code') && !user; state.checking = false; state.user = user ? { email: user.email, created: user.created_at } : null;
     if (id !== uid) {
       const old = uid; uid = id;
       if (old && !id && !Object.keys(load(accountKey(old)).pending).length) localStorage.removeItem(accountKey(old));
-      cache = load(id ? accountKey(id) : GUEST); state.status = 'guest';
-      if (id) sync();
+      cache = load(id ? accountKey(id) : GUEST); state.status = 'guest'; state.profile = null; state.profileStatus = 'none';
+      if (id) { sync(); loadProfile(user); } else state.recovery = false;
     }
     emit();
   }
   if (db) {
     /* Không gọi Supabase ngay trong callback: thư viện đang giữ khóa phiên. */
-    db.auth.onAuthStateChange((_e, session) => setTimeout(() => open(session?.user), 0));
+    db.auth.onAuthStateChange((e, session) => setTimeout(() => { if (e === 'PASSWORD_RECOVERY') state.recovery = true; open(session?.user); }, 0));
     addEventListener('online', sync);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
   }
-  const back = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
   const signInFailed = back.has('error') || hash.has('error'), returning = signInFailed || back.has('code');
   if (signInFailed) history.replaceState(null, '', location.pathname);
+
+  const home = () => location.origin + '/';
+  const LOI = {
+    invalid_credentials: 'Email hoặc mật khẩu không đúng.',
+    email_not_confirmed: 'Tài khoản chưa được xác nhận. Bạn mở thư xác nhận trong hộp thư, hoặc dùng Quên mật khẩu để nhận thư mới.',
+    email_address_not_authorized: 'Tài khoản đang thử nghiệm, email này chưa nhận được thư.',
+    email_address_invalid: 'Địa chỉ email không hợp lệ.', validation_failed: 'Địa chỉ email không hợp lệ.',
+    weak_password: 'Mật khẩu này quá dễ đoán. Bạn chọn mật khẩu khác nhé.', same_password: 'Mật khẩu mới phải khác mật khẩu cũ.',
+    over_email_send_rate_limit: 'Vừa gửi thư xong hoặc đã gửi quá nhiều. Bạn chờ một phút rồi thử lại; nếu vẫn báo lỗi, thử lại sau một giờ.', over_request_rate_limit: 'Bạn thử quá nhiều lần. Chờ vài phút rồi thử lại nhé.',
+    signup_disabled: 'Hiện chưa mở đăng ký tài khoản mới.', reauthentication_needed: 'Bạn đăng xuất, đăng nhập lại rồi đổi mật khẩu nhé.',
+    session_not_found: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.',
+  };
+  /* Trả về { ok, msg }. Các mã trong `coi` được xem như thành công để không lộ email nào có tài khoản. */
+  async function goi(viec, xong, coi = []) {
+    try {
+      const { error } = await viec();
+      if (!error || coi.includes(error.code)) return { ok: true, msg: xong };
+      /* Mất mạng: Auth trả về lỗi riêng, bảng dữ liệu trả về lỗi không có mã. */
+      if (error.name === 'AuthRetryableFetchError' || (!error.code && !error.status)) throw error;
+      return { ok: false, msg: LOI[error.code] || (error.status === 429 ? LOI.over_request_rate_limit : 'Chưa làm được. Bạn thử lại sau nhé.') };
+    } catch { return { ok: false, msg: 'Không kết nối được máy chủ. Bạn thử lại sau.' }; }
+  }
 
   return {
     state, returning, signInFailed, save,
@@ -109,16 +142,29 @@ const Store = (() => {
     remove: (id) => save(cache.items.filter((e) => e.id !== id)),
     /* Id mới, để không đụng mục mà tài khoản khác đã nhận từ cùng thiết bị. */
     adoptGuest: () => { if (!uid) return false; const ok = save([...cache.items, ...load(GUEST).items.map((e) => ({ ...e, id: uuid() }))]); if (ok) { localStorage.removeItem(GUEST); emit(); } return ok; },
-    async signIn(email) {
-      try {
-        const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + '/' } });
-        if (!error) return 'Đã gửi thư. Mở liên kết trong thư bằng đúng trình duyệt này.';
-        if (error.code === 'email_address_not_authorized') return 'Đăng nhập đang thử nghiệm, email này chưa nhận được thư.';
-        if (error.status === 429) return 'Đã gửi quá nhiều thư. Bạn thử lại sau khoảng một giờ.';
-        return 'Chưa gửi được thư. Kiểm tra lại email rồi thử lại.';
-      } catch { return 'Không kết nối được máy chủ. Bạn thử lại sau.'; }
+    signIn: (email) => goi(() => db.auth.signInWithOtp({ email, options: { emailRedirectTo: home(), shouldCreateUser: false } }), 'Nếu email này đã có tài khoản, thư đăng nhập sẽ tới trong vài phút. Mở liên kết trong thư bằng đúng trình duyệt này.', ['otp_disabled', 'user_not_found']),
+    signInPassword: (email, password) => goi(() => db.auth.signInWithPassword({ email, password }), ''),
+    /* Máy chủ không cho biết email đã có tài khoản hay chưa, nên lời nhắn cũng không nói chắc. */
+    signUp: (email, password, ten) => goi(() => db.auth.signUp({ email, password, options: { emailRedirectTo: home(), data: { display_name: ten } } }), 'Nếu email này chưa có tài khoản, thư xác nhận sẽ tới trong vài phút. Mở liên kết trong thư để hoàn tất.', ['user_already_exists']),
+    forgot: (email) => goi(() => db.auth.resetPasswordForEmail(email, { redirectTo: home() }), 'Nếu email này đã có tài khoản, thư đặt lại mật khẩu sẽ tới trong vài phút. Mở liên kết trong thư bằng đúng trình duyệt này.'),
+    async setPassword(password) { const k = await goi(() => db.auth.updateUser({ password }), 'Đã lưu mật khẩu mới.'); if (k.ok) { state.recovery = false; emit(); } return k; },
+    skipRecovery() { state.recovery = false; emit(); },
+    reloadProfile: async () => { const { data } = await db.auth.getSession(); if (data.session) await loadProfile(data.session.user); },
+    async saveProfile(p) {
+      const id = uid; if (!id) return { ok: false, msg: 'Bạn đăng nhập lại rồi lưu nhé.' };
+      const row = { display_name: p.ten.trim() || null, birth_date: p.ngay || null, birth_time: p.gio || null, gender: p.gioi || null, address: p.noi.trim() || null };
+      /* Không dùng upsert, cùng lý do như sổ gia đình. */
+      const k = await goi(async () => { const u = await db.from('profiles').update(row).eq('id', id).select('id'); return u.error || u.data.length ? u : db.from('profiles').insert({ id, ...row }); }, 'Đã lưu thông tin.');
+      if (k.ok && uid === id) { state.profile = toProfile(row); state.profileStatus = 'ready'; emit(); }
+      return k;
+    },
+    signOutAll: () => goi(() => db.auth.signOut({ scope: 'global' }), 'Đã đăng xuất trên mọi thiết bị.'),
+    async deleteAccount() {
+      const id = uid, k = await goi(() => db.rpc('delete_my_account'), 'Đã xóa tài khoản và dữ liệu trên máy chủ.');
+      if (k.ok) { cache = { items: [], pending: {} }; await db.auth.signOut({ scope: 'local' }).catch(() => {}); localStorage.removeItem(accountKey(id)); }
+      return k;
     },
     /* Chỉ thoát trên thiết bị này. */
-    async signOut() { const { error } = await db.auth.signOut({ scope: 'local' }); return error ? 'Chưa đăng xuất được. Bạn thử lại nhé.' : 'Đã đăng xuất.'; },
+    signOut: () => goi(() => db.auth.signOut({ scope: 'local' }), 'Đã đăng xuất.'),
   };
 })();
