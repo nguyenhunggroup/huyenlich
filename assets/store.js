@@ -17,13 +17,21 @@ const Store = (() => {
   const load = (key) => { try { const c = JSON.parse(localStorage.getItem(key)); return { items: (c.items || []).filter(valid), pending: c.pending || {} }; } catch { return { items: [], pending: {} }; } };
   const persist = (key, c) => localStorage.setItem(key, JSON.stringify(c));
 
+  /* Hồ sơ { ten, ngay, gio, gioi, noi }: khách thì lưu trên thiết bị; có tài khoản thì lưu trên máy chủ và chỉ giữ trong bộ nhớ tạm của trang. */
+  const HO_SO = 'hl-v1-ho-so', toProfile = (r) => ({ ten: r?.display_name || '', ngay: r?.birth_date || '', gio: (r?.birth_time || '').slice(0, 5), gioi: r?.gender || '', noi: r?.address || '' });
+  const guestProfile = () => {
+    let p; try { p = JSON.parse(localStorage.getItem(HO_SO)); } catch { p = null; }
+    const lay = (k, mau) => (typeof p?.[k] === 'string' && mau.test(p[k]) ? p[k] : '');
+    return { ten: lay('ten', /^[^]{1,120}$/), ngay: lay('ngay', /^\d{4}-\d\d-\d\d$/), gio: lay('gio', /^\d\d:\d\d$/), gioi: lay('gioi', /^(nam|nu)$/), noi: lay('noi', /^[^]{1,200}$/) };
+  };
+  const hasAny = (p) => Object.values(p).some(Boolean);
   const back = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1));
   /* Đăng nhập cần HTTPS: phiên đăng nhập không được đi qua kết nối không mã hóa. */
   const cfg = window.HUYEN_LICH || {}, secure = window.isSecureContext;
   const db = secure && cfg.url && cfg.key && window.supabase ? window.supabase.createClient(cfg.url, cfg.key, { auth: { flowType: 'pkce' } }) : null;
-  const state = { items: [], user: null, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure, profile: null, profileStatus: 'none', recovery: false, codeFailed: false };
+  const state = { items: [], user: null, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure, profile: guestProfile(), profileStatus: 'ready', guestProfile: false, recovery: false, codeFailed: false };
   let cache = load(GUEST), uid = null, running = false, again = false;
-  const subs = new Set(), emit = () => { state.items = cache.items; state.guest = uid ? load(GUEST).items.length : 0; subs.forEach((f) => f()); };
+  const subs = new Set(), emit = () => { state.items = cache.items; state.guest = uid ? load(GUEST).items.length : 0; state.guestProfile = !!uid && hasAny(guestProfile()); subs.forEach((f) => f()); };
   state.items = cache.items;
 
   const run = async (q) => { const { data, error } = await q; if (error) throw error; return data; };
@@ -82,8 +90,6 @@ const Store = (() => {
     try { persist(uid ? accountKey(uid) : GUEST, c); } catch { return false; }
     cache = c; emit(); sync(); return true;
   }
-  /* Thông tin cá nhân chỉ giữ trong bộ nhớ tạm của trang, không ghi xuống thiết bị. */
-  const toProfile = (r) => ({ ten: r?.display_name || '', ngay: r?.birth_date || '', gio: (r?.birth_time || '').slice(0, 5), gioi: r?.gender || '', noi: r?.address || '' });
   async function loadProfile(user) {
     const id = user.id; state.profileStatus = 'loading'; emit();
     try {
@@ -98,7 +104,7 @@ const Store = (() => {
     if (id !== uid) {
       const old = uid; uid = id;
       if (old && !id && !Object.keys(load(accountKey(old)).pending).length) localStorage.removeItem(accountKey(old));
-      cache = load(id ? accountKey(id) : GUEST); state.status = 'guest'; state.profile = null; state.profileStatus = 'none';
+      cache = load(id ? accountKey(id) : GUEST); state.status = 'guest'; state.profile = id ? null : guestProfile(); state.profileStatus = id ? 'loading' : 'ready';
       if (id) { sync(); loadProfile(user); } else state.recovery = false;
     }
     emit();
@@ -151,12 +157,23 @@ const Store = (() => {
     skipRecovery() { state.recovery = false; emit(); },
     reloadProfile: async () => { const { data } = await db.auth.getSession(); if (data.session) await loadProfile(data.session.user); },
     async saveProfile(p) {
-      const id = uid; if (!id) return { ok: false, msg: 'Bạn đăng nhập lại rồi lưu nhé.' };
+      const id = uid;
+      if (!id) {
+        const q = { ...p, ten: p.ten.trim(), noi: p.noi.trim() };
+        try { if (hasAny(q)) localStorage.setItem(HO_SO, JSON.stringify(q)); else localStorage.removeItem(HO_SO); } catch { return { ok: false, msg: 'Không lưu được: bộ nhớ trình duyệt bị chặn hoặc đã đầy.' }; }
+        state.profile = guestProfile(); emit(); return { ok: true, msg: 'Đã lưu hồ sơ trên thiết bị này.' };
+      }
       const row = { display_name: p.ten.trim() || null, birth_date: p.ngay || null, birth_time: p.gio || null, gender: p.gioi || null, address: p.noi.trim() || null };
       /* Không dùng upsert, cùng lý do như sổ gia đình. */
-      const k = await goi(async () => { const u = await db.from('profiles').update(row).eq('id', id).select('id'); return u.error || u.data.length ? u : db.from('profiles').insert({ id, ...row }); }, 'Đã lưu thông tin.');
+      const k = await goi(async () => { const u = await db.from('profiles').update(row).eq('id', id).select('id'); return u.error || u.data.length ? u : db.from('profiles').insert({ id, ...row }); }, 'Đã lưu hồ sơ.');
       if (k.ok && uid === id) { state.profile = toProfile(row); state.profileStatus = 'ready'; emit(); }
       return k;
+    },
+    /* Chép hồ sơ của thiết bị vào tài khoản, chỉ điền những ô tài khoản còn trống. */
+    async adoptProfile() {
+      const g = guestProfile(), p = state.profile; if (!uid || !p) return { ok: false, msg: 'Chưa tải được hồ sơ của tài khoản. Bạn thử lại sau.' };
+      const k = await this.saveProfile(Object.fromEntries(Object.keys(p).map((x) => [x, p[x] || g[x]])));
+      if (k.ok) { localStorage.removeItem(HO_SO); emit(); } return k;
     },
     signOutAll: () => goi(() => db.auth.signOut({ scope: 'global' }), 'Đã đăng xuất trên mọi thiết bị.'),
     async deleteAccount() {

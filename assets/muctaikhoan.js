@@ -36,11 +36,12 @@ const mucTaiKhoan = (s, dat, go) => {
     /* Trang tài khoản */
     chuCai: co ? (tenHien[0] || '?').toUpperCase() : '', tenHien, email: S.user?.email, tu: S.user?.created ? ngayVN(S.user.created) : '',
     hsDang: S.profileStatus === 'loading', hsLoi: S.profileStatus === 'error', hsCo: S.profileStatus === 'ready', taiLai: () => Store.reloadProfile(),
-    F, setF: { ten: o('ten'), ngay: o('ngay'), gio: o('gio'), gioi: o('gioi'), noi: o('noi') }, amSinh: bl ? 'Âm lịch ' + bl.d + '/' + bl.m + (bl.leap ? ' nhuận' : '') + ' năm ' + ccY(bl.y) + ', tuổi ' + CON[md(bl.y + 8, 12)] : '',
-    hsNut: s.busy === 'hs' ? 'Đang lưu…' : 'Lưu thông tin', hsKhoa: !doi || !!s.busy,
+    F, setF: { ten: o('ten'), ngay: o('ngay'), gio: o('gio'), gioi: o('gioi'), noi: o('noi') }, amSinh: bl ? 'Âm lịch ' + bl.d + '/' + bl.m + (bl.leap ? ' nhuận' : '') + ' năm ' + ccY(bl.y) + ', tuổi ' + CON[md(bl.y + 8, 12)] + (F.gio ? ', giờ ' + gioChi(F.gio) : '') : '',
+    hsKhach: !co, hsCu: co && S.guestProfile && S.profileStatus === 'ready', chepHs: () => lam('hs', () => Store.adoptProfile(), { hs: undefined }),
+    hsNut: s.busy === 'hs' ? 'Đang lưu…' : 'Lưu hồ sơ', hsKhoa: !doi || !!s.busy,
     luu: (e) => { e.preventDefault(); if (F.ngay && (!j || F.ngay < '1900-01-01' || j > nowVN())) return dat({ msg: 'Ngày sinh từ năm 1900 đến hôm nay.', loi: true, noi_: 'hs' }); lam('hs', () => Store.saveProfile(F), { hs: undefined }); },
     /* Lời nhắn hiện ngay trong thẻ vừa bấm */
-    m: { hs: s.noi_ === 'hs' ? s.msg : '', mk: s.noi_ === 'mk' ? s.msg : '', ra: s.noi_ === 'ra' ? s.msg : '', xoa: s.noi_ === 'xoa' ? s.msg : '' },
+    m: { khach: s.noi_ === 'hs' ? '' : s.msg || '', hs: s.noi_ === 'hs' ? s.msg : '', mk: s.noi_ === 'mk' ? s.msg : '', ra: s.noi_ === 'ra' ? s.msg : '', xoa: s.noi_ === 'xoa' ? s.msg : '' },
     mkMo: !!s.mkMo, mkDong: !s.mkMo, moMk: () => dat({ mkMo: true, mk: '', mk2: '', msg: '' }), dongMk: () => dat({ mkMo: false, mk: '', mk2: '', msg: '' }), mkNut: s.busy === 'mk' ? 'Đang lưu…' : 'Lưu mật khẩu',
     luuMk: (e) => { e.preventDefault(); const sai = mkSai(); if (sai) return dat({ msg: sai, loi: true, noi_: 'mk' }); lam('mk', () => Store.setPassword(mk), { mk: '', mk2: '', mkMo: false }); },
     sync: { guest: 'Chỉ lưu trên thiết bị này', syncing: 'Đang đồng bộ', synced: 'Đã đồng bộ', waiting: 'Chờ mạng để đồng bộ' }[S.status], nNhac: S.items.filter((e) => e.kind === 'nhac').length, nGio: S.items.filter((e) => e.kind === 'gio').length,
@@ -50,5 +51,16 @@ const mucTaiKhoan = (s, dat, go) => {
     xoa: (e) => { e.preventDefault(); lam('xoa', () => Store.deleteAccount(), { xoaMo: false, xoaChu: '', hs: undefined, tk: 'vao' }); },
   };
 };
-/* Thông tin tài khoản điền sẵn vào Văn khấn, Tử vi và Xem tuổi. Chỉ điền ô người dùng chưa sửa; đăng xuất thì gỡ ra. */
-const dienSan = (p) => { const j = unIso(p?.ngay); return p ? { ...(p.ten && { ten: p.ten }), ...(p.noi && { noi: p.noi }), ...(j && { bIso: p.ngay, xtSinh: String(lunar(j).y) }), ...(p.gio && { bTime: p.gio }), ...(p.gioi && { xtGioi: p.gioi }) } : {}; };
+const gioChi = (t) => CHI[md(fl((+t.split(':')[0] + 1) / 2), 12)];
+/* Hồ sơ điền sẵn vào Tử vi, Xem tuổi và Văn khấn. Chỉ điền ô người dùng chưa sửa; hồ sơ đổi thì đổi theo.
+   Năm sinh của vợ chồng, bố mẹ: điền vào phía của người dùng, theo giới tính. */
+const dienSan = (p) => {
+  const j = unIso(p?.ngay), nam = j ? String(lunar(j).y) : ''; if (!p) return {};
+  return { ...(p.ten && { ten: p.ten }), ...(p.noi && { noi: p.noi }), ...(j && { bIso: p.ngay, xtSinh: nam, ...(p.gioi && { [p.gioi === 'nam' ? 'xtChong' : 'xtVo']: nam }) }), ...(p.gio && { bTime: p.gio }), ...(p.gioi && { xtGioi: p.gioi }) };
+};
+/* Dòng hồ sơ ở đầu Tử vi và từng công cụ Xem tuổi. `o` là các ô màn hình đó đang dùng, `san` là giá trị từ hồ sơ. */
+const dongHoSo = (s, san, o, dat, go) => {
+  const p = Store.state.profile, j = unIso(p?.ngay), khac = o.filter((k) => k in san && s[k] !== san[k]);
+  return { co: !!j, chua: !j && Store.state.profileStatus === 'ready', khac: !!j && khac.length > 0, dung: j ? (khac.length ? 'Bạn đang xem thông tin khác với hồ sơ' : 'Đang dùng hồ sơ' + (p.ten ? ' của ' + p.ten : ' của bạn')) + ': sinh ' + dmy(j) + (p.gio ? ', ' + p.gio : '') + '.' : '',
+    lai: () => dat(Object.fromEntries(khac.map((k) => [k, san[k]]))), sua: () => { dat({ msg: '' }); go('toi'); setTimeout(() => document.getElementById('hngay')?.focus(), 60); } };
+};
