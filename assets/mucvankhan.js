@@ -21,7 +21,6 @@ const vkView = (s, now, set, dat) => {
   const nhac = [];
   if (co.has('…')) nhac.push('Chỗ còn dấu chấm trong bài là phần riêng của từng nhà, bạn tự đọc hoặc viết thêm.');
   if (m.id === 40 && l.d === 29) nhac.push('Năm nay tháng Chạp chỉ có 29 ngày. Khi khấn, bạn đọc “ngày 29” thay cho “ngày 30” trong bài.');
-  if (P && co.has('hkm') && (!V.hkc || !V.hkm)) nhac.push('Tài liệu gốc thiếu vương hiệu quan Hành Khiển năm Tuất và năm Hợi, nên chỗ đó để trống.');
   if (co.has('sao')) { const [, , d, n, mau, h] = SAO_VK[+s.vs || 0]; nhac.push('Sao ' + V.sao + ': cúng ngày ' + d + ' âm lịch, ' + n + ' nến, bài vị màu ' + mau + ', hướng ' + h + '.'); }
   return { bai: true, t: m.t, tb: b.t && m.bai.length > 1 ? b.t : '', ve: mo(null), nhieu: m.bai.length > 1, bais: m.bai.map((x, i) => ({ t: x.t, go: () => dat({ vb: i, vbao: '' }), on: i === ib ? 'true' : 'false', st: i === ib ? chon : '' })),
     khoi: b.b.map(([k, ls]) => ({ c: 'vk-k vk-' + k, ls: ls.map((x) => ({ s: vkTach((k === 'l' ? '• ' : '') + x, V) })) })), nhac: nhac.map((t) => ({ t })), coNhac: !!nhac.length, phu: m.phu.map(([t, x]) => ({ t, x })), coPhu: !!m.phu.length,
