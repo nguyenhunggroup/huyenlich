@@ -15,6 +15,8 @@ const MUC_XT = [['xong', 'Xem tuổi xông đất', 'Chọn tuổi xông nhà đ
   ['muon', 'Mượn tuổi làm nhà', 'Tuổi có thể nhờ và các bước làm lễ', 1],
   ['sinh', 'Chọn ngày giờ sinh mổ', 'Trong khoảng ngày bác sĩ cho phép', 1],
   ['huong', 'Hướng xuất hành', 'Hỷ thần, Tài thần theo ngày', 1]];
+/* Công cụ thuộc gói Pro. Mã không có trong danh sách là miễn phí. */
+const PRO_XT = ['kethon', 'tuoinha', 'sinhcon', 'lamanh', 'nam', 'nha', 'muon'];
 const HINH_XT = {"xong": "M12 3c-1.11 0-2 .89-2 2H3v14H2v2h20v-2h-1V5c0-1.11-.89-2-2-2zm0 2h7v14h-7zm-7 6h2v2H5z", "vochong": "M15 14c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4m0-2a4 4 0 0 0 4-4a4 4 0 0 0-4-4a4 4 0 0 0-4 4a4 4 0 0 0 4 4M5 15l-.6-.5C2.4 12.6 1 11.4 1 9.9c0-1.2 1-2.2 2.2-2.2c.7 0 1.4.3 1.8.8c.4-.5 1.1-.8 1.8-.8C8 7.7 9 8.6 9 9.9c0 1.5-1.4 2.7-3.4 4.6z", "kethon": "M12 10L8 4.4L9.6 2h4.8L16 4.4zm3.5-3.2l-1.2 1.7c2.2.9 3.7 3 3.7 5.5a6 6 0 0 1-6 6a6 6 0 0 1-6-6c0-2.5 1.5-4.6 3.7-5.5L8.5 6.8C5.8 8.1 4 10.8 4 14a8 8 0 0 0 8 8a8 8 0 0 0 8-8c0-3.2-1.8-5.9-4.5-7.2", "tuoinha": "m12 3l8 6v12h-5v-7H9v7H4V9z", "sinhcon": "M13 2v8h8a8 8 0 0 0-8-8m6.32 13.89A7.95 7.95 0 0 0 21 11H6.44L5.5 9H2v2h2.22s1.89 4.07 2.12 4.42C5.24 16 4.5 17.17 4.5 18.5A3.5 3.5 0 0 0 8 22c1.76 0 3.22-1.3 3.46-3h2.08c.24 1.7 1.7 3 3.46 3a3.5 3.5 0 0 0 3.5-3.5c0-1.04-.46-1.97-1.18-2.61M8 20a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 8 17a1.5 1.5 0 0 1 1.5 1.5A1.5 1.5 0 0 1 8 20m9 0a1.5 1.5 0 0 1-1.5-1.5A1.5 1.5 0 0 1 17 17a1.5 1.5 0 0 1 1.5 1.5A1.5 1.5 0 0 1 17 20", "lamanh": "M11 6h3l3.29-3.3a1 1 0 0 1 1.42 0l2.58 2.59a1 1 0 0 1 0 1.41L19 9h-8v2a1 1 0 0 1-1 1a1 1 0 0 1-1-1V8a2 2 0 0 1 2-2m-6 5v4l-2.29 2.29a1 1 0 0 0 0 1.41l2.58 2.59a1 1 0 0 0 1.42 0L11 17h4a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h1a1 1 0 0 0 1-1v-1h-7v1a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9Z", "hop": "M16 17v2H2v-2s0-4 7-4s7 4 7 4m-3.5-9.5A3.5 3.5 0 1 0 9 11a3.5 3.5 0 0 0 3.5-3.5m3.44 5.5A5.32 5.32 0 0 1 18 17v2h4v-2s0-3.63-6.06-4M15 4a3.4 3.4 0 0 0-1.93.59a5 5 0 0 1 0 5.82A3.4 3.4 0 0 0 15 11a3.5 3.5 0 0 0 0-7", "han": "M16.23 18L12 15.45L7.77 18l1.12-4.81l-3.73-3.23l4.92-.42L12 5l1.92 4.53l4.92.42l-3.73 3.23zM12 2C6.47 2 2 6.5 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2", "nam": "M9 10H7v2h2zm4 0h-2v2h2zm4 0h-2v2h2zm2-7h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m0 16H5V8h14z", "giai": "M12.5 2c-1.66 0-3 3.34-3 5a3 3 0 0 0 3 3a3 3 0 0 0 3-3c0-1.66-1.34-5-3-5m0 4.5a1 1 0 0 1 1 1a1 1 0 0 1-1 1a1 1 0 0 1-1-1a1 1 0 0 1 1-1M10 11a1 1 0 0 0-1 1v8H7a1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1a1 1 0 0 0-1 1v1a3 3 0 0 0 3 3h12a1 1 0 0 0 1-1a1 1 0 0 0-1-1h-3v-8a1 1 0 0 0-1-1z", "nha": "M2 19.63L13.43 8.2l-.71-.7l1.42-1.43L12 3.89c1.2-1.19 3.09-1.19 4.27 0l3.6 3.61l-1.42 1.41h2.84l.71.71l-3.55 3.59l-.71-.71V9.62l-1.47 1.42l-.71-.71L4.13 21.76z", "muon": "M16 9c6 0 6 4 6 4v2h-6v-2s0-1.69-1.15-3.2c-.17-.23-.38-.45-.6-.66C14.77 9.06 15.34 9 16 9M2 13s0-4 6-4s6 4 6 4v2H2zm7 4v2h6v-2l3 3l-3 3v-2H9v2l-3-3zM8 1C6.34 1 5 2.34 5 4s1.34 3 3 3s3-1.34 3-3s-1.34-3-3-3m8 0c-1.66 0-3 1.34-3 3s1.34 3 3 3s3-1.34 3-3s-1.34-3-3-3", "sinh": "M2 22V7a1 1 0 0 1 1-1h4V2h10v4h4a1 1 0 0 1 1 1v15h-8v-5h-4v5zM9 4v6h2V8h2v2h2V4h-2v2h-2V4zM4 20h4v-3H4zm0-5h4v-3H4zm12 5h4v-3h-4zm0-5h4v-3h-4zm-6 0h4v-3h-4z", "huong": "M14.19 14.19L6 18l3.81-8.19L18 6m-6-4A10 10 0 0 0 2 12a10 10 0 0 0 10 10a10 10 0 0 0 10-10A10 10 0 0 0 12 2m0 8.9a1.1 1.1 0 0 0-1.1 1.1a1.1 1.1 0 0 0 1.1 1.1a1.1 1.1 0 0 0 1.1-1.1a1.1 1.1 0 0 0-1.1-1.1"};
 const NGUON_XT = {
   nh: 'Ngọc Hạp Ký, bản thông hành, chưa hiệu đính.', hk: 'Hiệp Kỷ Biện Phương Thư.', pt: 'Phạm Thiên Hỏa La Cửu Diệu, Đại Chính tạng số 1311.', nl: 'Nghi lễ, phần 8, Thích Hoàn Thông, Thư viện Quảng Đức.',
@@ -34,7 +36,7 @@ const mucXemTuoi = (s, now, set, dat, moNgay, moChon) => {
   const coSinh = (min) => { if (coNam() && !(sinh >= 1900 && sinh <= nam)) o.loi = 'Nhập năm sinh từ 1900 đến ' + nam + '.'; if (!o.loi && X.tuoi(sinh, nam) < min) o.loi = 'Mục này tính từ ' + min + ' tuổi mụ.'; if (!o.loi && X.tuoi(sinh, nam) > 99) o.loi = 'Bảng tra chỉ có đến 99 tuổi mụ.'; return !o.loi; };
   const nhom = (t, rows, n) => o.nhom.push({ t, rows, n: n || '', cn: !!n }), ghi = (t, ...xs) => o.ghi.push({ t, xs }), ketQua = (t, d) => { o.kq = t; o.kqSt = mau(d); };
   const NHAC_AM = 'Năm sinh là năm âm lịch. Người sinh tháng 1 hoặc tháng 2 trước Tết thì nhập năm trước đó.';
-  const TT = ['', 'Năm đầu', 'Năm giữa', 'Năm cuối'], hopViec = (id, jd) => { const Q = xemNgay(jd); return Q.nen.some((x) => x.id === id) && HoangDao.ngay(HoangDao.thang(sunLong(jd + 1)), md(jd + 1, 12)).tot; };
+  const TT = ['', 'Năm đầu', 'Năm giữa', 'Năm cuối'];
   const ngayRow = (j, sub, v, d) => dong(THU[md(j, 7)] + ', ' + dmy(j), 'Âm ' + lunar(j).d + '/' + lunar(j).m + ', ngày ' + ccD(j) + (sub ? '. ' + sub : ''), v, d, () => moNgay(j));
 
   if (k === 'han') {
@@ -45,12 +47,6 @@ const mucXemTuoi = (s, now, set, dat, moNgay, moChon) => {
     ghi('Cách tính', NHAC_AM, 'Tuổi mụ bằng năm xem trừ năm sinh, cộng 1. Chín sao lần lượt thay nhau, nam và nữ theo hai thứ tự khác nhau. Tám hạn cũng xoay vòng theo tuổi mụ.', 'Lời của sao và hạn được tóm lại từ sách, không phải dự báo về một người cụ thể.');
     o.nguon = ['Sao: ' + NGUON_XT.nh + ' Vòng sao của nam và phần Thái Bạch: ' + NGUON_XT.pt, 'Hạn: ' + NGUON_XT.nl, 'Tam tai: ' + NGUON_XT.dg];
   }
-  if (k === 'nam') {
-    o.d = 'Xem trước hạn của một người trong 12 năm liền.'; hoiSinh('Năm sinh âm lịch'); hoiGioi(); hoiNam('Bắt đầu từ năm');
-    if (coSinh(10)) { const r = []; for (let y = nam; y < nam + 12; y++) { const t = X.tuoi(sinh, y), h = X.saoHan(t, gioi); if (!h) break; const L = X.lamNha(sinh, y); r.push(dong(ten(y) + ', ' + t + ' tuổi mụ', 'Sao ' + h.sao.ten + ', hạn ' + h.han + '. ' + (L.pham.length ? 'Phạm: ' + L.pham.join(', ') + '.' : 'Không phạm Kim lâu, Hoang ốc, Tam tai.'), L.pham.length ? L.pham.length + ' hạn' : 'Không phạm', L.pham.length ? -1 : 1)); }
-      nhom('Từ năm ' + nam, r, 'Nhãn bên phải đếm Kim lâu, Hoang ốc và Tam tai. Kim lâu và Hoang ốc chỉ dùng khi làm nhà; Kim lâu còn dùng khi cưới hỏi.'); }
-    ghi('Cách tính', NHAC_AM, 'Mỗi năm bắt đầu từ mùng Một Tết.'); o.nguon = ['Sao: ' + NGUON_XT.nh, 'Hạn: ' + NGUON_XT.nl, 'Kim lâu, Hoang ốc, Tam tai: ' + NGUON_XT.dg];
-  }
   if (k === 'giai') {
     o.d = 'Các cách dân gian vẫn làm khi gặp năm hạn.'; hoiSinh('Năm sinh âm lịch'); hoiGioi(); hoiNam('Năm cần xem');
     if (coSinh(10)) { const t = X.tuoi(sinh, nam), h = X.saoHan(t, gioi), [d, den, giay, huong, vi] = h.sao.le, L = X.lamNha(sinh, nam), tu = Math.max(now, tetNam(nam)), ds = []; for (let j = tu; j < tetNam(nam + 1) && ds.length < 3; j++) if (lunar(j).d === d) ds.push(dmy(j));
@@ -58,36 +54,6 @@ const mucXemTuoi = (s, now, set, dat, moNgay, moChon) => {
       nhom('Việc nên để ý trong năm', [dong('Hạn ' + h.han, h.hanY), dong('Kim lâu, Hoang ốc', L.kl || !L.oc.tot ? 'Nếu định làm nhà: chọn năm khác, hoặc mượn tuổi.' : 'Năm này không phạm hai hạn này.'), dong('Tam tai', L.tt ? 'Dân gian khuyên tránh khởi sự việc lớn như làm nhà. Nghi thức cúng Tam tai chưa có nguồn đủ rõ nên chưa ghi ở đây.' : 'Năm này không gặp Tam tai.')]); }
     ghi('Trước khi làm lễ', 'Công văn 033/CV-HĐTS ngày 20/2/2019 của Giáo hội Phật giáo Việt Nam nêu: dâng sao giải hạn không phải là nghi lễ của Phật giáo. Giáo hội yêu cầu lễ cầu an phải trang nghiêm, tiết kiệm, không trục lợi.', 'Lễ cúng là phong tục, không có bằng chứng làm đổi được vận hạn. Không cần mua lễ đắt tiền hay trả tiền “giải hạn”.', 'Khi có bệnh, tranh chấp hoặc nợ nần, hãy tìm bác sĩ, luật sư hoặc người có chuyên môn.');
     o.nguon = ['Nghi thức: ' + NGUON_XT.nh + ' Thái Bạch và tám hạn: ' + NGUON_XT.nl, 'Công văn của Giáo hội: theo Báo Giáo dục Việt Nam.'];
-  }
-  if (k === 'nha' || k === 'tuoinha' || k === 'muon') { hoiSinh('Năm sinh âm lịch của gia chủ'); hoiNam(k === 'tuoinha' ? 'Bắt đầu từ năm' : 'Năm làm nhà'); }
-  const haiHan = (L) => [dong('Kim lâu', L.t + ' tuổi mụ chia 9 dư ' + (L.t % 9), L.kl || 'Không phạm', L.kl ? -1 : 1), dong('Hoang ốc', 'Rơi vào cung ' + L.oc.ten, L.oc.tot ? 'Không phạm' : 'Phạm', L.oc.tot ? 1 : -1), dong('Tam tai', '', L.tt ? TT[L.tt] : 'Không gặp', L.tt ? -1 : 1)];
-  const cachHan = () => { ghi('Cách tính', NHAC_AM, 'Kim lâu: tuổi mụ chia 9 dư 1, 3, 6 hoặc 8. Một số nơi lại tính theo số cuối của tuổi là 1, 3, 6, 8, nên kết quả có thể khác.', 'Hoang ốc: 10 tuổi ở Nhất Cát, 20 ở Nhì Nghi, 30 ở Tam Địa Sát, 40 ở Tứ Tấn Tài, 50 ở Ngũ Thọ Tử, 60 ở Lục Hoang Ốc, rồi đếm tiếp tuổi lẻ. Phạm khi rơi vào Tam Địa Sát, Ngũ Thọ Tử, Lục Hoang Ốc.', 'Dân gian thường tính theo tuổi người đàn ông trụ cột.'); };
-  if (k === 'nha') {
-    o.d = 'Xem tuổi, hướng cần tránh và ngày cho từng việc khi làm nhà.';
-    if (coSinh(18)) { const L = X.lamNha(sinh, nam), H = X.huongNam(nam), chu = X.chiNam(sinh);
-      ketQua(L.pham.length ? 'Năm ' + ten(nam) + ', tuổi ' + ccY(sinh) + ' phạm ' + L.pham.join(', ') + '.' : 'Năm ' + ten(nam) + ', tuổi ' + ccY(sinh) + ' không phạm Kim lâu, Hoang ốc, Tam tai.', L.pham.length ? -1 : 1);
-      nhom('Tuổi gia chủ', haiHan(L));
-      const tu = Math.max(now, tetNam(nam) + 3), den = tetNam(nam + 1);
-      [['dongTho', 'Ngày động thổ'], ['catNoc', 'Ngày cất nóc'], ['chuyenNha', 'Ngày nhập trạch']].forEach(([id, t]) => { const r = []; for (let j = tu; j < den && r.length < 3; j++) if (!X.chiVoi(md(j + 1, 12), chu).xung && hopViec(id, j)) r.push(ngayRow(j)); nhom(t, r, r.length ? '' : 'Không còn ngày phù hợp trong năm này.'); });
-      nhom('Hướng sách kiêng động thổ trong năm', [dong('Thái Tuế', 'Phương ' + CHI[H.thaiTue], H.huongTue, -1), dong('Tuế Phá', 'Phương ' + CHI[H.tuePha], H.huongPha, -1), dong('Tam Sát', '', H.tamSat, -1)]); }
-    ghi('Cách chọn ngày', 'Mỗi việc hiện ba ngày gần nhất: ngày hoàng đạo, sách ghi nên làm việc đó, và không xung với tuổi gia chủ. Ứng dụng bỏ qua ba ngày Tết. Thứ tự xây thật tùy theo nhà thầu.'); cachHan();
-    o.nguon = ['Ngày và hướng: ' + NGUON_XT.hk, 'Kim lâu, Hoang ốc, Tam tai: ' + NGUON_XT.dg]; o.mo = [{ t: 'Xem thêm ngày động thổ', go: () => moChon('Động thổ') }, { t: 'Xem thêm ngày nhập trạch', go: () => moChon('Nhập trạch') }];
-  }
-  if (k === 'tuoinha') {
-    o.d = 'Tìm năm hợp để làm nhà trong 12 năm tới.';
-    if (coSinh(18)) { const r = []; let dau = 0; for (let y = nam; y < nam + 12 && X.tuoi(sinh, y) <= 99; y++) { const L = X.lamNha(sinh, y); if (!L.pham.length && !dau) dau = y; r.push(dong(ten(y) + ', ' + L.t + ' tuổi mụ', L.pham.length ? 'Phạm ' + L.pham.join(', ') : 'Cung ' + L.oc.ten, L.pham.length ? 'Phạm' : 'Làm được', L.pham.length ? -1 : 1)); }
-      ketQua(dau ? 'Năm gần nhất không phạm cả ba hạn: ' + ten(dau) + '.' : 'Không có năm nào tránh được cả ba hạn. Có thể xem công cụ Mượn tuổi làm nhà.', dau ? 1 : -1); nhom('Từng năm', r); }
-    cachHan(); o.nguon = [NGUON_XT.dg];
-  }
-  if (k === 'muon') {
-    o.d = 'Tìm tuổi có thể nhờ đứng ra làm lễ khi gia chủ phạm tuổi.'; oSo('khach', 'Năm sinh người định nhờ (nếu có)', khach, 'xtKhach');
-    if (coSinh(18)) { const L = X.lamNha(sinh, nam), y = doc(khach);
-      ketQua(L.pham.length ? 'Gia chủ phạm ' + L.pham.join(', ') + ' trong năm ' + ten(nam) + '.' : 'Gia chủ không phạm hạn nào trong năm ' + ten(nam) + ', không cần mượn tuổi.', L.pham.length ? -1 : 1);
-      if (khach) { if (!(y >= 1900 && y <= nam - 17)) o.loi = 'Người được nhờ cần từ 18 tuổi mụ, năm sinh gồm bốn chữ số.'; else { const K = X.lamNha(y, nam), a = X.soTuoi(y, sinh), b = X.soTuoi(y, nam); nhom('Người tuổi ' + ten(y), [...haiHan(K), dong('So với gia chủ', a.muc.map((x) => x[0] + ' ' + x[1].t).join(', '), a.xung ? 'Xung' : 'Không xung', a.xung ? -1 : 1), dong('So với năm', 'Chi ' + b.muc[0][1].t, b.xung ? 'Xung' : 'Không xung', b.xung ? -1 : 1)]); } }
-      const r = X.muonTuoi(sinh, nam); nhom('Các tuổi có thể nhờ', r.slice(0, 12).map((x) => dong(ten(x.y) + ', ' + X.tuoi(x.y, nam) + ' tuổi mụ', 'Với gia chủ: ' + x.chu.muc.map((q) => q[0].toLowerCase() + ' ' + q[1].t).join(', '))), r.length ? 'Đã bỏ tuổi phạm Kim lâu, Hoang ốc, Tam tai và tuổi lục xung với gia chủ hoặc với năm. Tuổi hợp gia chủ hơn được xếp trước.' : 'Không có tuổi nào từ 20 đến 75 tuổi mụ đạt đủ điều kiện.'); }
-    ghi('Các bước dân gian', '1. Chọn người thân tín, gia đình yên ấm, không có tang, chưa cho ai mượn tuổi trong năm.', '2. Gia chủ viết giấy bán nhà tượng trưng để dùng trong lễ.', '3. Người cho mượn tuổi làm lễ động thổ và đổ mái, gia chủ tránh mặt lúc làm lễ.', '4. Khi nhà xong, người đó làm lễ nhập trạch, rồi gia chủ mua lại nhà bằng giá tượng trưng và làm lễ của mình.');
-    ghi('Cần lưu ý', 'Giấy bán nhà tượng trưng chỉ dùng trong lễ: không công chứng, không ghi số sổ đỏ. Giấy phép xây dựng và hợp đồng vẫn đứng tên chủ nhà thật.', 'Theo nhà nghiên cứu Phạm Đình Hải trên VnExpress, mượn tuổi vốn là họ hàng giúp nhau lúc khởi công; lễ chuộc nhà tốn kém là phần bị thêm vào sau này.');
-    cachHan(); o.nguon = ['Ba hạn và thủ tục: ' + NGUON_XT.dg, 'Hợp, xung: ' + NGUON_XT.hk];
   }
   if (k === 'sinh') {
     o.d = 'Chỉ chọn trong những ngày bác sĩ đã cho phép mổ.'; oNgay('tu', 'Bác sĩ cho phép từ ngày', s.xtTu ?? '', 'xtTu'); oNgay('den', 'Đến ngày', s.xtDen ?? '', 'xtDen'); oSo('bo', 'Năm sinh bố (nếu muốn so tuổi)', s.xtBo ?? '', 'xtBo'); oSo('me', 'Năm sinh mẹ (nếu muốn so tuổi)', s.xtMe ?? '', 'xtMe');
@@ -126,28 +92,6 @@ const mucXemTuoi = (s, now, set, dat, moNgay, moChon) => {
       nhom('Cách hóa giải trong dân gian', [dong('Điểm cần để ý', xau.length ? xau.map((x) => ({ Chi: 'Chi xung hoặc hại: dân gian khuyên nhường nhịn, bàn bạc trước việc lớn.', Can: 'Can khắc: hay khác ý, nên chia rõ việc ai quyết.', Mệnh: 'Mệnh khắc: thường chọn con có mệnh nối giữa hai mệnh.', 'Cung phi': 'Cung phi kém: thường chọn hướng nhà, hướng giường hợp với cả hai.' })[x]).join(' ') : 'Không có mặt nào kém.'), ...con.map((x) => dong('Năm sinh con hợp cả hai: ' + ten(x.y), 'Với bố: ' + muc3(x.a) + '. Với mẹ: ' + muc3(x.b) + '.', diemT(x.diem), 1))]); }
     cachDiem(true); ghi('Cần lưu ý', 'Kết quả không nói lên tình cảm hay cách sống của hai người. Đừng vì tuổi mà bỏ một mối quan hệ tốt.', 'Nếu trong nhà có bạo lực, hãy gọi 111 (trẻ em) hoặc 113, không trông vào hóa giải.'); o.nguon = [NG3, NGC, 'Cách hóa giải: ' + NGUON_XT.dg];
   }
-  if (k === 'kethon') {
-    o.d = 'Tìm tuổi hợp để kết hôn và năm cưới nên chọn.'; hoiSinh('Năm sinh âm lịch của bạn'); hoiGioi(); oSo('khach', 'Năm sinh người ấy (nếu có)', khach, 'xtKhach'); hoiNam('Năm định cưới');
-    const nu = gioi === 'nu', min = nu ? 18 : 20;
-    if (coNam() && !(namOk(sinh) && nam - sinh >= min)) o.loi = (nu ? 'Nữ' : 'Nam') + ' cần đủ ' + min + ' tuổi vào năm cưới. Kiểm tra lại năm sinh và năm định cưới.';
-    if (!o.loi) { const cap = (y) => (nu ? X.voChong(y, sinh) : X.voChong(sinh, y)), y = doc(khach), co = khach && y >= 1900 && nam - y >= (nu ? 20 : 18), C = X.cungPhi(sinh, gioi);
-      ketQua('Bạn tuổi ' + ccY(sinh) + ', ' + menhT(sinh) + ', cung ' + C.ten + ' (' + (C.dong ? 'Đông' : 'Tây') + ' tứ mệnh).', 0);
-      if (khach && !co) o.loi = 'Người ấy cần đủ ' + (nu ? 20 : 18) + ' tuổi vào năm cưới, năm sinh gồm bốn chữ số.';
-      if (co) { const q = cap(y); nhom('Với tuổi ' + ten(y) + ': ' + tong(q, 4), soRow(q)); }
-      if (!co) { const r = X.xepHang(sinh - 12, Math.min(sinh + 12, nam - (nu ? 20 : 18)), cap).filter((x) => x.muc[0][1].d >= 0 && x.diem > 0); nhom('Các tuổi hợp để kết hôn', r.slice(0, 10).map((x) => dong(ten(x.y) + ', ' + menhT(x.y), hoa(muc3(x)) + '.', diemT(x.diem), 1)), 'Xét người hơn hoặc kém tối đa 12 tuổi, đã bỏ tuổi lục xung và lục hại.'); }
-      const chong = nu ? (co ? y : 0) : sinh, vo = nu ? sinh : co ? y : 0;
-      nhom('Năm cưới', Array.from({ length: 8 }, (_, i) => { const z = nam + i, e = X.namCuoi(chong, vo, z); return dong(ten(z), e.pham.length ? 'Phạm: ' + e.pham.join(', ') + '.' : '', e.pham.length ? 'Kiêng' : 'Cưới được', e.pham.length ? -1 : 1); }), vo ? '' : 'Mới xét tuổi của bạn. Nhập năm sinh của nữ để xét cả Kim lâu.');
-      if (vo) { const t = X.thangCuoi(vo); nhom('Tháng cưới', [dong('Tháng đại lợi theo tuổi nữ', 'Tính theo tháng âm lịch', 'Tháng ' + t.join(' và '), 1)]); } }
-    cachDiem(true); ghi('Năm và tháng cưới', 'Kim lâu tính theo tuổi mụ của nữ. Năm cấm cưới, cấm gả và tháng đại lợi theo Ngọc Hạp Ký.', 'Theo luật, nam từ đủ 20 tuổi, nữ từ đủ 18 tuổi mới được kết hôn.'); o.nguon = [NG3, NGC, 'Năm, tháng cưới: ' + NGUON_XT.nh, 'Kim lâu: ' + NGUON_XT.dg]; o.mo = [{ t: 'Tìm ngày cưới', go: () => moChon('Cưới hỏi') }];
-  }
-  if (k === 'sinhcon') {
-    const b = doc(s.xtChong ?? 1990), e = doc(s.xtVo ?? 1992); o.d = 'So tuổi con sinh trong 10 năm tới với tuổi bố mẹ.'; oSo('chong', 'Năm sinh âm lịch của bố', s.xtChong ?? 1990, 'xtChong'); oSo('vo', 'Năm sinh âm lịch của mẹ', s.xtVo ?? 1992, 'xtVo'); hoiNam('Bắt đầu từ năm');
-    if (coNam() && (!namOk(b) || !namOk(e) || b > nam - 16 || e > nam - 16)) o.loi = 'Nhập đủ năm sinh bố và mẹ, mỗi năm bốn chữ số.';
-    if (!o.loi) { const r = Array.from({ length: 10 }, (_, i) => { const y = nam + i, p = X.soTuoi(y, b), q = X.soTuoi(y, e); return { y, p, q, diem: p.diem + q.diem }; }), top = [...r].sort((x, y) => y.diem - x.diem || x.y - y.y)[0];
-      ketQua('Năm hợp nhất trong khoảng này: ' + ten(top.y) + ', con mệnh ' + X.menh(top.y) + ' (' + diemT(top.diem) + ').', top.diem > 0 ? 1 : 0);
-      nhom('Từng năm', r.map((x) => dong(ten(x.y) + ', ' + menhT(x.y), 'Với bố: ' + muc3(x.p) + '. Với mẹ: ' + muc3(x.q) + '.', diemT(x.diem), x.diem)), 'Điểm cao nhất là 6. Năm tính từ mùng Một Tết.'); }
-    cachDiem(false); ghi('Cần lưu ý', 'Sức khỏe của mẹ và điều kiện gia đình quan trọng hơn năm tuổi. Đừng trì hoãn sinh con quá lâu hoặc can thiệp thai kỳ chỉ để đợi năm hợp.', 'Con sinh năm nào cũng là con. Điểm thấp không có nghĩa là con khó nuôi hay hại bố mẹ.'); o.nguon = [NG3, 'So tuổi con với bố mẹ: ' + NGUON_XT.dg];
-  }
   if (k === 'lamanh' || k === 'hop') {
     const lam = k === 'lamanh', y = doc(khach), t0 = lunar(now).y; o.d = lam ? 'Tìm tuổi hợp để hùn vốn, làm ăn chung.' : 'Xem tuổi của bạn hợp với những tuổi nào.'; hoiSinh('Năm sinh âm lịch của bạn'); oSo('khach', lam ? 'Năm sinh người làm cùng (nếu có)' : 'Năm sinh người kia (nếu có)', khach, 'xtKhach');
     if (!(sinh >= 1900 && sinh <= t0)) o.loi = 'Nhập năm sinh từ 1900 đến ' + t0 + '.'; else { ketQua('Bạn tuổi ' + ccY(sinh) + ', ' + menhT(sinh) + '.', 0);
@@ -168,6 +112,11 @@ const mucXemTuoi = (s, now, set, dat, moNgay, moChon) => {
     ghi('Cách tính', 'Hỷ thần và Tài thần tính theo can của ngày. Hạc thần tính theo ngày can chi. Tuế Phá đối diện với chi của năm.', 'Hướng tính từ nhà bạn. Bản này theo tục Việt là đi về phía Hỷ thần hoặc Tài thần; câu trong Ngọc Hạp Ký có thể hiểu là quay mặt hoặc quay lưng về hướng đó.', 'Có lịch và báo ở Việt Nam ghi hướng Tài thần khác. Chưa rõ các nơi đó dựa vào sách nào.', 'Đi thật thì chọn đường an toàn, không cần vòng xa để đúng hướng.');
     o.nguon = ['Hỷ thần, Hạc thần, Tuế Phá, ngày giờ: ' + NGUON_XT.hk, 'Tài thần: ' + NGUON_XT.nh];
   }
-  const M = MUC_XT.find((x) => x[0] === k);
-  return { ...o, t: M[1], hinh: HINH_XT[k], cung: MUC_XT.filter((x) => x[3] === M[3]), coLoi: !!o.loi, coKq: !!o.kq && !o.loi, coCanh: !!o.canh, coHoi: !!o.hoi, coLa: !!o.la, coMo: !!o.mo, muc: k };
+  /* Công cụ của gói Pro: phần tính nằm ở máy chủ, chỉ có sau khi tải được. */
+  const M = MUC_XT.find((x) => x[0] === k), laPro = PRO_XT.includes(k), P = Goi.pro();
+  if (laPro && k !== 'lamanh') { if (P) P.xemTuoi({ X, k, dong, ten, doc, sinh, nam, gioi, khach, o, oSo, hoiSinh, hoiNam, hoiGioi, coNam, coSinh, nhom, ghi, ketQua, NHAC_AM, TT, ngayRow, hoa, muc3, NHAN, diemT, namOk, soRow, menhT, tong, cachDiem, NG3, NGC }, s, now, moChon); else o.d = M[2] + '.'; }
+  if (laPro && !P) Object.assign(o, { form: [], loi: '', kq: '', nhom: [], ghi: [], nguon: [] });
+  const namKhac = (k === 'han' || k === 'giai') && !Goi.co() && ![lunar(now).y, namToi].includes(nam);
+  if (namKhac) Object.assign(o, { loi: '', kq: '', nhom: [] });
+  return { ...o, L: laPro ? Goi.dong(M[1], [M[2]]) : namKhac ? Goi.dong('Xem năm khác', ['Bình thường xem được năm nay và năm tới', 'Pro xem được mọi năm']) : {}, coNguon: !!o.nguon.length, t: M[1], hinh: HINH_XT[k], cung: MUC_XT.filter((x) => x[3] === M[3]), coLoi: !!o.loi, coKq: !!o.kq && !o.loi, coCanh: !!o.canh, coHoi: !!o.hoi, coLa: !!o.la, coMo: !!o.mo, muc: k };
 };

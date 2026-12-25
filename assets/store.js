@@ -29,7 +29,7 @@ const Store = (() => {
   /* Đăng nhập cần HTTPS: phiên đăng nhập không được đi qua kết nối không mã hóa. */
   const cfg = window.HUYEN_LICH || {}, secure = window.isSecureContext;
   const db = secure && cfg.url && cfg.key && window.supabase ? window.supabase.createClient(cfg.url, cfg.key, { auth: { flowType: 'pkce' } }) : null;
-  const state = { items: [], user: null, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure, profile: guestProfile(), profileStatus: 'ready', guestProfile: false, recovery: false, codeFailed: false };
+  const state = { items: [], user: null, uid: null, ketGio: 0, status: 'guest', guest: 0, checking: !!db, canSignIn: !!db, secure, profile: guestProfile(), profileStatus: 'ready', guestProfile: false, recovery: false, codeFailed: false };
   let cache = load(GUEST), uid = null, running = false, again = false;
   const subs = new Set(), emit = () => { state.items = cache.items; state.guest = uid ? load(GUEST).items.length : 0; state.guestProfile = !!uid && hasAny(guestProfile()); subs.forEach((f) => f()); };
   state.items = cache.items;
@@ -51,19 +51,25 @@ const Store = (() => {
   }
   async function syncOnce(id) {
     const put = (c) => { if (uid !== id) throw new Error('account changed'); persist(accountKey(id), c); cache = c; emit(); };
-    const sent = cache;
+    const sent = cache, ket = new Set(), DAY = 'PRO05';
     for (const kind of Object.keys(TABLES)) {
       const t = TABLES[kind], ids = Object.keys(sent.pending).filter((x) => sent.pending[x].kind === kind);
       if (ids.length && kind === 'gio') await ensureFamily(id);
-      for (let i = 0; i < ids.length; i += 100) {
-        const gone = new Set(ids.slice(i, i + 100)), up = sent.items.filter((e) => gone.has(e.id));
-        up.forEach((e) => gone.delete(e.id));
-        if (up.length) await run(db.from(t.name).upsert(up.map((e) => t.row(e, id))));
-        if (gone.size) await run(db.from(t.name).delete().eq(t.owner, id).in('id', [...gone]));
+      const gui = (ds) => run(db.from(t.name).upsert(ds.map((e) => t.row(e, id)))), con = new Map(sent.items.map((e) => [e.id, e])), bo = ids.filter((x) => !con.has(x)), up = ids.filter((x) => con.has(x)).map((x) => con.get(x));
+      /* Xóa trước để nhường chỗ cho mục mới khi sổ giỗ có giới hạn. */
+      for (let i = 0; i < bo.length; i += 100) await run(db.from(t.name).delete().eq(t.owner, id).in('id', bo.slice(i, i + 100)));
+      for (let i = 0; i < up.length; i += 100) {
+        const ds = up.slice(i, i + 100);
+        try { await gui(ds); } catch (e) {
+          if (e.code !== DAY) throw e;
+          /* Sổ giỗ đã đầy theo gói: gửi từng mục, mục không vừa giữ lại trên thiết bị. */
+          for (const x of ds) try { await gui([x]); } catch (f) { if (f.code !== DAY) throw f; ket.add(x.id); }
+        }
       }
     }
     /* Mục được sửa tiếp trong lúc gửi có mã khác nên vẫn nằm trong hàng chờ. */
-    put({ items: cache.items, pending: Object.fromEntries(Object.entries(cache.pending).filter(([x, p]) => sent.pending[x]?.mark !== p.mark)) });
+    put({ items: cache.items, pending: Object.fromEntries(Object.entries(cache.pending).filter(([x, p]) => ket.has(x) || sent.pending[x]?.mark !== p.mark)) });
+    state.ketGio = ket.size;
     const before = cache, remote = (await Promise.all(Object.keys(TABLES).map((k) => fetchAll(k, id)))).flat();
     if (cache === before) put({ items: [...remote.filter((e) => !before.pending[e.id]), ...before.items.filter((e) => before.pending[e.id])], pending: before.pending });
   }
@@ -102,7 +108,7 @@ const Store = (() => {
   function open(user) {
     const id = user?.id ?? null; state.codeFailed = state.checking && back.has('code') && !user; state.checking = false; state.user = user ? { email: user.email, created: user.created_at } : null;
     if (id !== uid) {
-      const old = uid; uid = id;
+      const old = uid; uid = id; state.uid = id; state.ketGio = 0;
       if (old && !id && !Object.keys(load(accountKey(old)).pending).length) localStorage.removeItem(accountKey(old));
       cache = load(id ? accountKey(id) : GUEST); state.status = 'guest'; state.profile = id ? null : guestProfile(); state.profileStatus = id ? 'loading' : 'ready';
       if (id) { sync(); loadProfile(user); } else state.recovery = false;
@@ -141,7 +147,11 @@ const Store = (() => {
   }
 
   return {
-    state, returning, signInFailed, save,
+    state, returning, signInFailed, save, bao: emit,
+    rpc: (ten, thamSo) => (db ? run(db.rpc(ten, thamSo)) : Promise.reject(new Error('no db'))),
+    /* Gửi lại các mục giỗ bị giữ khi tài khoản vừa có Pro. */
+    dongBoLai: () => { if (state.ketGio) sync(); },
+    guestGio: () => (uid ? load(GUEST).items.filter((e) => e.kind === 'gio').length : 0),
     subscribe: (f) => { subs.add(f); return () => subs.delete(f); },
     add: (e) => save([...cache.items, { ...e, id: uuid() }]),
     change: (id, patch) => save(cache.items.map((e) => (e.id === id ? { ...e, ...patch } : e))),

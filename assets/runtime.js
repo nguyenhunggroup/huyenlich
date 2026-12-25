@@ -14,6 +14,8 @@ const mount = (Component) => {
     const kids = (ctx) => [...n.childNodes].map((x, i) => node(x, ctx, i)), t = n.localName;
     if (t === 'sc-if') return fill(n.getAttribute('value'), c) ? h(React.Fragment, { key }, ...kids(c)) : null;
     if (t === 'sc-for') return h(React.Fragment, { key }, ...(fill(n.getAttribute('list'), c) || []).map((v, i) => h(React.Fragment, { key: i }, ...kids({ ...c, [n.getAttribute('as')]: v, $index: i }))));
+    /* Mẫu dùng chung: <sc-mau name="id" value="{{ x }}"> vẽ template#id với L = x. */
+    if (t === 'sc-mau') return h(React.Fragment, { key }, ...[...document.getElementById(n.getAttribute('name')).content.childNodes].map((x, i) => node(x, { ...c, L: fill(n.getAttribute('value'), c) }, i)));
     const p = { key };
     for (const a of n.attributes) { const v = fill(a.value, c); if (a.name === 'style') p.style = css(v); else p[NAME[a.name] || (/^(aria|data)-/.test(a.name) ? a.name : camel(a.name))] = v; }
     return h(t, p, ...kids(c));
