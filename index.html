@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=29">
 </head>
 <body>
 <div id="app"></div>
@@ -105,7 +105,7 @@
 <sc-if value="{{ XT.coMo }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ XT.mo }}" as="b"><button class="pill" onClick="{{ b.go }}">{{ b.t }}</button></sc-for></div></sc-if>
 <sc-if value="{{ XT.gg }}"><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">Tìm nơi đến trên Google Maps</b><div class="xt-gg" ref="{{ XT.ggRef }}"></div></div></sc-if><sc-if value="{{ XT.coBao }}"><p class="mut" role="status">{{ XT.bao }}</p></sc-if>
 <sc-if value="{{ XT.coLoi }}"><p class="warn" role="status">{{ XT.loi }}</p></sc-if><sc-if value="{{ XT.coKq }}"><p class="xt-kq" style="{{ XT.kqSt }}" role="status">{{ XT.kq }}</p></sc-if>
-<sc-if value="{{ XT.coLa }}"><datalist id="ds-noi"><sc-for list="{{ XT.noi }}" as="x"><option value="{{ x.t }}"></option></sc-for></datalist><svg viewBox="-190 -186 380 372" style="width:100%;max-width:420px;align-self:center" role="img" aria-label="{{ XT.la.a }}"><sc-for list="{{ XT.la.huong }}" as="h"><g transform="{{ h.r }}"><path d="M0 0L-58 -140A151.500 151.500 0 0 1 58 -140Z" fill="{{ h.f }}" stroke="#DDB462" stroke-width="2"></path><g transform="{{ h.r2 }}"><text y="-104" text-anchor="middle" font-size="15" font-weight="700" fill="{{ h.c }}">{{ h.t }}</text><sc-for list="{{ h.n }}" as="q"><text y="{{ q.y }}" text-anchor="middle" font-size="12.500" fill="{{ h.c }}">{{ q.t }}</text></sc-for></g></g></sc-for><sc-if value="{{ XT.la.coTia }}"><g transform="{{ XT.la.tia }}"><path d="M0 -20V-154" stroke="#1D3FC4" stroke-width="3" stroke-dasharray="9 6"></path><g transform="{{ XT.la.tiaB }}"><circle cy="-168" r="14" fill="#1D3FC4" stroke="#FFF6E0" stroke-width="2"></circle><text y="-163" text-anchor="middle" font-size="14" font-weight="700" fill="#FFF6E0">B</text></g></g></sc-if><circle r="24" fill="#F2C66D" stroke="#8F1010" stroke-width="2"></circle><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#4A1B14">{{ XT.la.tam }}</text></svg></sc-if>
+<sc-if value="{{ XT.coNoi }}"><datalist id="ds-noi"><sc-for list="{{ XT.noi }}" as="x"><option value="{{ x.t }}"></option></sc-for></datalist></sc-if><sc-if value="{{ XT.coBd }}"><p class="mut">{{ XT.bd }}</p><div class="xt-bd" ref="{{ XT.bdGan }}" role="region" aria-label="{{ XT.la.a }}"></div></sc-if><sc-if value="{{ XT.coLa }}"><svg viewBox="-190 -186 380 372" style="width:100%;max-width:420px;align-self:center" role="img" aria-label="{{ XT.la.a }}"><sc-for list="{{ XT.la.huong }}" as="h"><g transform="{{ h.r }}"><path d="M0 0L-58 -140A151.500 151.500 0 0 1 58 -140Z" fill="{{ h.f }}" stroke="#DDB462" stroke-width="2"></path><g transform="{{ h.r2 }}"><text y="-104" text-anchor="middle" font-size="15" font-weight="700" fill="{{ h.c }}">{{ h.t }}</text><sc-for list="{{ h.n }}" as="q"><text y="{{ q.y }}" text-anchor="middle" font-size="12.500" fill="{{ h.c }}">{{ q.t }}</text></sc-for></g></g></sc-for><sc-if value="{{ XT.la.coTia }}"><g transform="{{ XT.la.tia }}"><path d="M0 -20V-154" stroke="#1D3FC4" stroke-width="3" stroke-dasharray="9 6"></path><g transform="{{ XT.la.tiaB }}"><circle cy="-168" r="14" fill="#1D3FC4" stroke="#FFF6E0" stroke-width="2"></circle><text y="-163" text-anchor="middle" font-size="14" font-weight="700" fill="#FFF6E0">B</text></g></g></sc-if><circle r="24" fill="#F2C66D" stroke="#8F1010" stroke-width="2"></circle><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#4A1B14">{{ XT.la.tam }}</text></svg></sc-if>
 <sc-mau name="mau-pro" value="{{ XT.L }}"></sc-mau><sc-for list="{{ XT.nhom }}" as="g"><div><h2 style="color:#7E1010;padding-bottom:4px">{{ g.t }}</h2><sc-for list="{{ g.rows }}" as="r"><div class="{{ r.cl }}"><div class="xt-chu"><b>{{ r.t }}</b><sc-if value="{{ r.co }}"><p class="mut">{{ r.s }}</p></sc-if></div><sc-if value="{{ r.cv }}"><span class="tag xt-tag" style="{{ r.st }}">{{ r.v }}</span></sc-if><sc-if value="{{ r.cg }}"><button class="pill" onClick="{{ r.go }}">Xem</button></sc-if></div></sc-for><sc-if value="{{ g.cn }}"><p class="mut" style="padding-top:8px">{{ g.n }}</p></sc-if></div></sc-for></section>
 <section class="card"><sc-for list="{{ XT.ghi }}" as="g"><div style="display:flex;flex-direction:column;gap:8px"><h2>{{ g.t }}</h2><sc-for list="{{ g.xs }}" as="x"><p>{{ x }}</p></sc-for></div></sc-for><sc-if value="{{ XT.coNguon }}"><div style="display:flex;flex-direction:column;gap:6px"><h2>Nguồn</h2><sc-for list="{{ XT.nguon }}" as="x"><p class="mut">{{ x }}</p></sc-for></div></sc-if><p class="warn">Nội dung là phong tục, dùng để tham khảo.</p></section></div></sc-if>
 
@@ -191,8 +191,9 @@
 <script src="assets/xemtuoi.js?v=8"></script>
 <script src="assets/vankhan.js?v=21"></script>
 <script src="assets/mucvankhan.js?v=21"></script>
-<script src="assets/diadiem.js?v=28"></script>
-<script src="assets/mucxemtuoi.js?v=28"></script>
+<script src="assets/diadiem.js?v=29"></script>
+<script src="assets/bando.js?v=29"></script>
+<script src="assets/mucxemtuoi.js?v=29"></script>
 <script src="assets/muctaikhoan.js?v=18"></script>
 <script src="assets/tuvi.js?v=17"></script>
 <script src="assets/luantuvi.js?v=18"></script>
