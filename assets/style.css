@@ -56,3 +56,4 @@ body{margin:0;background:#FBEBD3}a{color:#1D3FC4}a:hover{color:#8F1010}
 @media (prefers-reduced-motion:reduce){.htro img{transition:none}}
 @media print{.htro,.htbang{display:none!important}}
 .app .rt-lk{color:#1D3FC4;font-weight:600}
+.xt-gg{min-height:48px}.xt-gg>*{width:100%;color-scheme:light;background-color:#FFFDF8;border:1px solid #CFA763;border-radius:12px}
