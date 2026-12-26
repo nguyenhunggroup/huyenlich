@@ -55,3 +55,4 @@ body{margin:0;background:#FBEBD3}a{color:#1D3FC4}a:hover{color:#8F1010}
 @media (max-width:767px){.htro{right:8px;bottom:calc(70px + env(safe-area-inset-bottom))}.htro span{display:none}.htro img{width:54px;height:54px}.htbang{right:10px;bottom:calc(134px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){.htro img{transition:none}}
 @media print{.htro,.htbang{display:none!important}}
+.app .rt-lk{color:#1D3FC4;font-weight:600}

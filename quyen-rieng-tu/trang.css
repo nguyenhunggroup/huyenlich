@@ -1,0 +1,16 @@
+/* Trang quyền riêng tư: chữ đọc dài, dùng chung màu và khung với style.css. */
+.app .rt-in{grid-template-columns:minmax(0,1fr) auto}
+.app a.brand,.app .rt-in .pill{text-decoration:none}
+.rt{max-width:860px}
+.rt .card{gap:12px}
+.rt h3{margin:8px 0 0;font-size:16px;font-weight:700;color:#7E1010}
+.rt ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.rt a{color:#1D3FC4;font-weight:600}
+.rt dl{margin:0}
+.rt dl>div{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 18px;padding:10px 0;border-top:1px solid #F0DDB8}
+.rt dl>div:first-child{border-top:0}
+.rt dt{font-weight:600}
+.rt dd{margin:0}
+.rt-tom{background:#FFF1CF}
+@container (max-width:640px){.rt dl>div{grid-template-columns:minmax(0,1fr)}.app .rt-in .pill{padding:0 14px;font-size:15px}.app .rt-in .brand i{display:none}}
+.rt a[href^="tel:"],.rt a[href*="zalo.me"]{white-space:nowrap}
